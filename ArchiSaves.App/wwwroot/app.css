@@ -2,10 +2,6 @@ nav {
     margin-bottom: 20px;
 }
 
-.navbar-item .icon {
-    margin-right: .25rem !important;
-}
-
 .beta-label {
     position: relative;
     top: -0.85em;
