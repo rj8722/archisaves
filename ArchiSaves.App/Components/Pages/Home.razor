@@ -1,0 +1,21 @@
+﻿@page "/"
+@using ArchiSaves.Core.Games
+@using ArchiSaves.Games.Windows
+
+<PageTitle>Home</PageTitle>
+
+@foreach (var game in Games)
+{
+    <div>@game.Id - @game.Name</div>
+}
+
+@code {
+    private ImplementedGame[] Games = [];
+
+    protected override void OnInitialized()
+    {
+        Games = GameSaveDefinitions.GetList(typeof(ac4).Assembly);
+
+        base.OnInitialized();
+    }
+}
