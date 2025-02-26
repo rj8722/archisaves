@@ -1,28 +1,29 @@
-using ArchiSaves.App.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Photino.Blazor;
 
-var builder = WebApplication.CreateBuilder(args);
+namespace ArchiSaves.App;
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
-
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+class Program
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
+    [STAThread]
+    static void Main(string[] args)
+    {
+        var appBuilder = PhotinoBlazorAppBuilder.CreateDefault(args);
+
+        appBuilder.Services.AddLogging();
+        appBuilder.RootComponents.Add<Components.App>("app");
+
+        var app = appBuilder.Build();
+
+        app.MainWindow
+            .SetMaximized(true)
+            .SetTitle("ArchiSaves");
+
+        AppDomain.CurrentDomain.UnhandledException += (sender, error) =>
+        {
+            app.MainWindow.ShowMessage("Fatal exception", error.ExceptionObject.ToString());
+        };
+
+        app.Run();
+    }
 }
-
-app.UseHttpsRedirection();
-
-
-app.UseAntiforgery();
-
-app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
-
-app.Run();

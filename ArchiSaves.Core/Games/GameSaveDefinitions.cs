@@ -25,4 +25,5 @@ public class ImplementedGame(Type gameSaveDefinitionType)
 {
     public readonly string Id = gameSaveDefinitionType.Name;
     public readonly string Name = gameSaveDefinitionType.GetCustomAttribute<SaveHandlerAttribute>()?.Name ?? string.Empty;
+    public readonly string[] Versions = gameSaveDefinitionType.GetNestedTypes(BindingFlags.NonPublic).Select(t => t.Name).ToArray();
 }

@@ -4,10 +4,19 @@
 
 <PageTitle>Home</PageTitle>
 
-@foreach (var game in Games)
-{
-    <div>@game.Id - @game.Name</div>
-}
+<ul>
+    @foreach (var game in Games)
+    {
+        <li>@game.Id - @game.Name
+            <ul>
+                @foreach (var version in game.Versions)
+                {
+                    <li>@version</li>
+                }
+            </ul>
+        </li>
+    }
+</ul>
 
 @code {
     private ImplementedGame[] Games = [];
