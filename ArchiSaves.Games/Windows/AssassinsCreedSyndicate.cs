@@ -3,7 +3,7 @@
 namespace ArchiSaves.Games.Windows;
 
 [SaveHandler(Name = "Assassin's Creed Syndicate")]
-public class acs : GameSaveDefinitions
+public class AssassinsCreedSyndicate : GameSaveDefinitions
 {
     private class Steam : UplayGameSaveHandler
     {

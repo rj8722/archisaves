@@ -7,11 +7,11 @@ public abstract class GameSaveDefinitions
 {
     public string[] Versions => GetType().GetNestedTypes(BindingFlags.NonPublic).Select(t => t.Name).ToArray();
 
-    public BaseSaveHandler GetInstance(string version, AppConfig appConfig, UserConfig userConfig)
+    public BaseSaveHandler GetInstance(string version, EnvironmentConfig appConfig, DeviceConfig deviceConfig, UserConfig userConfig)
     {
         var versionClassType = GetType().GetNestedType(version, BindingFlags.NonPublic);
         var instance = (BaseSaveHandler)Activator.CreateInstance(versionClassType);
-        instance.Initialize(appConfig, userConfig);
+        instance.Initialize(appConfig, deviceConfig, userConfig);
         return instance;
     }
 

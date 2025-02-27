@@ -1,6 +1,6 @@
 ﻿@page "/"
 @using ArchiSaves.Core.Games
-@using ArchiSaves.Games.Windows
+@inject AppService AppService
 
 <PageTitle>Home</PageTitle>
 
@@ -23,7 +23,7 @@
 
     protected override void OnInitialized()
     {
-        Games = GameSaveDefinitions.GetList(typeof(ac4).Assembly);
+        Games = AppService.GetImplementedGames();
 
         base.OnInitialized();
     }

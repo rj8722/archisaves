@@ -31,11 +31,11 @@ public class GameInstallationsConfig
 
     public string[] Serialize() => gameInstallations.Select((key, value) => $"{key}={value}").ToArray();
 
-    public bool PromptUserForGameDirectoryIfNecessary(string gameId, string gameExeName)
+    public bool PromptUserForGameDirectoryIfNecessary(string gameId)
     {
         if (Exists(gameId) && Directory.Exists(Get(gameId))) return true;
 
-        var selectedFolder = fileSelector.PromptUserForGameDirectory(gameExeName);
+        var selectedFolder = fileSelector.PromptUserForGameDirectory();
         if (selectedFolder != null)
         {
             Add(gameId, selectedFolder);

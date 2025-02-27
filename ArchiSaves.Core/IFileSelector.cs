@@ -2,5 +2,5 @@
 
 public interface IFileSelector
 {
-    string PromptUserForGameDirectory(string exeName);
+    string? PromptUserForGameDirectory();
 }

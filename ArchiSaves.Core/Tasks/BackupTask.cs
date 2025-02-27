@@ -8,7 +8,7 @@ public class BackupTask : IWorkerTask
     private readonly BaseSaveHandler saveHandler;
     private readonly SHA1HashValue storedBackupHash;
 
-    private readonly ISaveHandlerStreamFactory saveHandlerStreamFactory;
+    private readonly IArchive archive;
 
     private readonly Action<IWorkerTask> onStatusUpdate;
 
@@ -20,12 +20,12 @@ public class BackupTask : IWorkerTask
     public string Type => "Backup";
 
 
-    public BackupTask(BaseSaveHandler saveHandler, SHA1HashValue storedBackupHash, ISaveHandlerStreamFactory saveHandlerStreamFactory, Action<IWorkerTask> onStatusUpdate)
+    public BackupTask(BaseSaveHandler saveHandler, SHA1HashValue storedBackupHash, IArchive archive, Action<IWorkerTask> onStatusUpdate)
     {
         this.saveHandler = saveHandler;
         this.storedBackupHash = storedBackupHash;
 
-        this.saveHandlerStreamFactory = saveHandlerStreamFactory;
+        this.archive = archive;
 
         this.onStatusUpdate = onStatusUpdate;
 
@@ -48,29 +48,7 @@ public class BackupTask : IWorkerTask
                 Status = "Creating Backup";
                 onStatusUpdate(this);
 
-                using (var bufferStream = new MemoryStream())
-                {
-                    using (var archive = new MemoryZipWriter(bufferStream))
-                    {
-                        saveHandler.Backup(archive);
-                    }
-                    bufferStream.Seek(0, SeekOrigin.Begin);
-
-                    var sha1Hash = saveHandlerStreamFactory.WithCompressionStream(saveHandler.GameId, writer =>
-                    {
-                        bufferStream.CopyTo(writer);
-                    });
-
-                    if (sha1Hash == storedBackupHash)
-                    {
-                        Status = "Latest version is already backed up.";
-                        onStatusUpdate(this);
-                        return;
-                    }
-
-                    var archiveDetailsCollector = new ArchiveDetailsCollector();
-                    saveHandler.Backup(archiveDetailsCollector);
-                }
+                archive.WithArchiveWriter(saveHandler.Backup);
 
                 State = WorkerTaskState.Completed;
                 Status = string.Empty;

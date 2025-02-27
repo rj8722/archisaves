@@ -6,7 +6,7 @@ namespace ArchiSaves.Core.Tasks;
 public class RestoreTask : IWorkerTask
 {
     private readonly BaseSaveHandler saveHandler;
-    private readonly ISaveHandlerStreamFactory saveHandlerStreamFactory;
+    private readonly IArchive archive;
 
     private readonly Action<IWorkerTask> onStatusUpdate;
 
@@ -17,10 +17,10 @@ public class RestoreTask : IWorkerTask
     public int Progress { get; private set; }
     public string Type => "Restore";
 
-    public RestoreTask(BaseSaveHandler saveHandler, ISaveHandlerStreamFactory saveHandlerStreamFactory, Action<IWorkerTask> onStatusUpdate)
+    public RestoreTask(BaseSaveHandler saveHandler, IArchive archive, Action<IWorkerTask> onStatusUpdate)
     {
         this.saveHandler = saveHandler;
-        this.saveHandlerStreamFactory = saveHandlerStreamFactory;
+        this.archive = archive;
 
         this.onStatusUpdate = onStatusUpdate;
 
@@ -41,17 +41,7 @@ public class RestoreTask : IWorkerTask
                 Status = "Restoring Backup";
                 onStatusUpdate(this);
 
-                using (var bufferStream = new MemoryStream())
-                {
-                    saveHandlerStreamFactory.WithDecompressionStream(saveHandler.GameId, reader =>
-                    {
-                        reader.CopyTo(bufferStream);
-                    });
-                    bufferStream.Seek(0, SeekOrigin.Begin);
-
-                    using var archive = new MemoryZipReader(bufferStream);
-                    saveHandler.Restore(archive);
-                }
+                archive.WithArchiveReader(saveHandler.Restore);
 
                 State = WorkerTaskState.Completed;
                 Status = string.Empty;

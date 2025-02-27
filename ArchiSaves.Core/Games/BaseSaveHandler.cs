@@ -6,16 +6,22 @@ namespace ArchiSaves.Core.Games;
 
 public abstract class BaseSaveHandler
 {
-    private AppConfig? appConfig;
+    private EnvironmentConfig? environmentConfig;
+    private DeviceConfig? deviceConfig;
     private UserConfig? userConfig;
 
-    public void Initialize(AppConfig appConfig, UserConfig userConfig)
+    public void Initialize(EnvironmentConfig environmentConfig, DeviceConfig deviceConfig, UserConfig userConfig)
     {
-        this.appConfig = appConfig;
+        this.environmentConfig = environmentConfig;
+        this.deviceConfig = deviceConfig;
         this.userConfig = userConfig;
     }
 
     public string GameId => GetType().DeclaringType!.Name;
+
+    public string VersionId => GetType().Name;
+
+    public string SaveId => $"{GameId}-{VersionId}";
 
     public string GameName => (Attribute.GetCustomAttribute(GetType().DeclaringType!, typeof(SaveHandlerAttribute)) as SaveHandlerAttribute).Name;
 
@@ -48,28 +54,28 @@ public abstract class BaseSaveHandler
             throw new Exception("Save folder doesn't exist.");
     }
 
-    protected string SaveSyncAppData => appConfig.AppDataFolder;
+    protected string SaveSyncAppData => environmentConfig.AppDataFolder;
 
     // Folder Locations
-    protected string UserDocuments => appConfig.UserDocuments;
+    protected string UserDocuments => environmentConfig.UserDocuments;
 
-    protected string UserAppData => appConfig.UserAppData;
+    protected string UserAppData => environmentConfig.UserAppData;
 
-    protected string UserAppDataLocal => appConfig.UserAppDataLocal;
+    protected string UserAppDataLocal => environmentConfig.UserAppDataLocal;
 
-    protected string UserAppDataLocalLow => appConfig.UserAppDataLocalLow;
+    protected string UserAppDataLocalLow => environmentConfig.UserAppDataLocalLow;
 
-    protected string UserHome => appConfig.UserProfile;
+    protected string UserHome => environmentConfig.UserProfile;
 
-    protected string SteamCloudFolder(string steamAppId) => appConfig.SteamConfig.GetSteamCloudFolder(userConfig.SteamAccount.Id, steamAppId);
+    protected string SteamCloudFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamCloudFolder(userConfig.SteamAccount.Id, steamAppId);
 
-    protected string SteamLocalFolder(string steamAppId) => appConfig.SteamConfig.GetSteamUserdataLocalFolder(userConfig.SteamAccount.Id, steamAppId);
+    protected string SteamLocalFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamUserdataLocalFolder(userConfig.SteamAccount.Id, steamAppId);
 
-    protected string SteamGameInstallationFolder(string steamAppId) => appConfig.SteamConfig.GetInstallDirectoryFor(steamAppId);
+    protected string SteamGameInstallationFolder(string steamAppId) => environmentConfig.SteamConfig.GetInstallDirectoryFor(steamAppId);
 
-    protected string GogGameInstallationFolder(string gogAppId) => appConfig.GogConfig.GetInstallDirectoryFor(gogAppId);
+    protected string GogGameInstallationFolder(string gogAppId) => environmentConfig.GogConfig.GetInstallDirectoryFor(gogAppId);
 
-    protected string UplaySaveFolder(string uplayAppId) => appConfig.UplayConfig.GetUserSaveDirectory(userConfig.UplayAccount.Id, uplayAppId);
+    protected string UplaySaveFolder(string uplayAppId) => environmentConfig.UplayConfig.GetUserSaveDirectory(userConfig.UplayAccount.Id, uplayAppId);
 
     // Public API for usage of appConfig and userConfig for save handler implementations
     protected void EnsureLinkedAccount(Store store)
@@ -92,7 +98,7 @@ public abstract class BaseSaveHandler
         switch (store)
         {
             case Store.Steam:
-                return appConfig.SteamConfig.IsInstalled;
+                return environmentConfig.SteamConfig.IsInstalled;
             case Store.Gog:
                 throw new NotImplementedException();
             case Store.Uplay:
@@ -104,9 +110,9 @@ public abstract class BaseSaveHandler
 
     protected bool TryGetManualGameInstallation(string gameId, out string gameInstallationDirectory)
     {
-        if (appConfig.GameInstallationsConfig.Exists(gameId))
+        if (deviceConfig.GameInstallationsConfig.Exists(gameId))
         {
-            gameInstallationDirectory = appConfig.GameInstallationsConfig.Get(gameId);
+            gameInstallationDirectory = deviceConfig.GameInstallationsConfig.Get(gameId);
             return true;
         }
 
@@ -114,7 +120,7 @@ public abstract class BaseSaveHandler
         return false;
     }
 
-    protected bool CheckForManualGameInstallation(string gameId, string gameExeName) => appConfig.GameInstallationsConfig.PromptUserForGameDirectoryIfNecessary(gameId, gameExeName);
+    protected bool CheckForManualGameInstallation(string gameId) => deviceConfig.GameInstallationsConfig.PromptUserForGameDirectoryIfNecessary(gameId);
 
     protected enum Store
     {

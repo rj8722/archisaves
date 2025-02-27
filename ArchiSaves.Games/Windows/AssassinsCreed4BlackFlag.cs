@@ -3,7 +3,7 @@
 namespace ArchiSaves.Games.Windows;
 
 [SaveHandler(Name = "Assassin's Creed IV: Black Flag")]
-public class ac4 : GameSaveDefinitions
+public class AssassinsCreed4BlackFlag : GameSaveDefinitions
 {
     private class Standard : UplayGameSaveHandler
     {

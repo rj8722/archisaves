@@ -6,7 +6,7 @@ public class WindowsEnvironmentPathsResolver : IEnvironmentPathsResolver
 {
     public string GetPath(EnvironmentPath path) => path switch
     {
-        EnvironmentPath.SaveSyncApplicationData => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SaveSync"),
+        EnvironmentPath.ArchiSavesApplicationData => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArchiSaves"),
         EnvironmentPath.UserHome => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         EnvironmentPath.UserDocuments => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
         EnvironmentPath.UserAppData => Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),

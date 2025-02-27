@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Core.Configurations;
 
-public class AppConfig
+public class EnvironmentConfig
 {
     public OSPlatform Platform { get; }
     public string AppDataFolder { get; }
@@ -17,9 +17,7 @@ public class AppConfig
     public IUplayConfig UplayConfig { get; }
     public IGogConfig GogConfig { get; }
 
-    public GameInstallationsConfig GameInstallationsConfig { get; }
-
-    public AppConfig(IEnvironmentPathsResolver environmentPathsResolver, IFileSelector fileSelector, SteamConfig steamConfig, IUplayConfig uplayConfig, IGogConfig gogConfig)
+    public EnvironmentConfig(IEnvironmentPathsResolver environmentPathsResolver, SteamConfig steamConfig, IUplayConfig uplayConfig, IGogConfig gogConfig)
     {
         Platform = OSPlatform.Windows;
 
@@ -29,26 +27,11 @@ public class AppConfig
         UserAppDataLocal = environmentPathsResolver.GetPath(EnvironmentPath.UserAppDataLocal);
         UserAppDataLocalLow = environmentPathsResolver.GetPath(EnvironmentPath.UserAppDataLocalLow);
 
-        AppDataFolder = environmentPathsResolver.GetPath(EnvironmentPath.SaveSyncApplicationData);
+        AppDataFolder = environmentPathsResolver.GetPath(EnvironmentPath.ArchiSavesApplicationData);
         Directory.CreateDirectory(AppDataFolder);
 
         SteamConfig = steamConfig;
         UplayConfig = uplayConfig;
         GogConfig = gogConfig;
-
-        try
-        {
-            GameInstallationsConfig = new GameInstallationsConfig(File.ReadAllLines(Path.Combine(AppDataFolder, "gamedirs.dat"), Encoding.UTF8), fileSelector);
-        }
-        catch (FileNotFoundException)
-        {
-            GameInstallationsConfig = new GameInstallationsConfig(new string[] { }, fileSelector);
-        }
     }
-
-    public void Save()
-    {
-        File.WriteAllLines(Path.Combine(AppDataFolder, "gamedirs.dat"), GameInstallationsConfig.Serialize(), Encoding.UTF8);
-    }
-
 }

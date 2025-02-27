@@ -4,7 +4,7 @@ namespace ArchiSaves.Core.Compression;
 
 public class MemoryZipReader(Stream inputStream) : IArchiveReader, IDisposable
 {
-    private readonly ZipArchive archive = new(inputStream, ZipArchiveMode.Read, true);
+    private readonly System.IO.Compression.ZipArchive archive = new(inputStream, ZipArchiveMode.Read, true);
 
     public void Extract(string directoryPath)
     {

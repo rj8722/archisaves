@@ -7,7 +7,7 @@ public interface IEnvironmentPathsResolver
 
 public enum EnvironmentPath
 {
-    SaveSyncApplicationData,
+    ArchiSavesApplicationData,
     UserHome,
     UserDocuments,
     UserAppData,

@@ -2,17 +2,14 @@
 
 namespace ArchiSaves.Core.Compression;
 
-public class MemoryZipWriter(MemoryStream inputStream) : BaseArchiveWriter, IDisposable
+public class MemoryZipWriter(MemoryStream inputStream, bool useCompression) : BaseArchiveWriter, IDisposable
 {
-    public event EventHandler<MemoryZipWriterEntryAddedEventArgs>? EntryAdded;
-
-    private readonly ZipArchive archive = new(inputStream, ZipArchiveMode.Create, true);
+    private readonly System.IO.Compression.ZipArchive archive = new(inputStream, ZipArchiveMode.Create, true);
+    private readonly CompressionLevel compressionLevel = useCompression ? CompressionLevel.SmallestSize : CompressionLevel.NoCompression;
 
     public override void AddFile(string filePath, string entryName)
     {
-        var entry = archive.CreateEntryFromFile(filePath, entryName, CompressionLevel.NoCompression);
-
-        EntryAdded?.Invoke(this, new MemoryZipWriterEntryAddedEventArgs(entry));
+        _ = archive.CreateEntryFromFile(filePath, entryName, compressionLevel);
     }
 
     public void Dispose()
@@ -28,9 +25,4 @@ public class MemoryZipWriter(MemoryStream inputStream) : BaseArchiveWriter, IDis
             archive.Dispose();
         }
     }
-}
-
-public class MemoryZipWriterEntryAddedEventArgs(ZipArchiveEntry archiveEntry) : EventArgs
-{
-    public ZipArchiveEntry ArchiveEntry { get; } = archiveEntry;
 }

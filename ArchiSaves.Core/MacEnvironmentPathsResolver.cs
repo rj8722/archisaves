@@ -4,7 +4,7 @@ public class MacEnvironmentPathsResolver : IEnvironmentPathsResolver
 {
     public string GetPath(EnvironmentPath path) => path switch
     {
-        EnvironmentPath.SaveSyncApplicationData => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library/Application Support/SaveSync"),
+        EnvironmentPath.ArchiSavesApplicationData => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library/Application Support/ArchiSaves"),
         EnvironmentPath.UserHome => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         EnvironmentPath.UserDocuments => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Documents"),
         EnvironmentPath.UserAppData => string.Empty,
