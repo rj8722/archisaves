@@ -3,11 +3,23 @@
         Settings
     </p>
     <ul class="menu-list">
-        <li><a @onclick:preventDefault><span class="icon"><i class="fa-solid fa-box-archive"></i></span> Application</a></li>
-        <li><a @onclick:preventDefault><span class="icon"><i class="fa-solid fa-users"></i></span> Linked Accounts</a></li>
+        <li><a class="is-active" @onclick="@(() => Selected = "Application")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-box-archive"></i></span> Application</a></li>
+        <li><a @onclick="@(() => Selected = "LinkedAccounts")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-users"></i></span> Linked Accounts</a></li>
+        <li><a @onclick="@(() => Selected = "EnvironmentInfo")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-desktop"></i></span> Environment Info</a></li>
     </ul>
 </aside>
 
 @code {
+    [Parameter, EditorRequired]
+    public Action<string> OnMenuItemSelected { get; set; } = _ => { };
 
+    private string? Selected
+    {
+        get;
+        set
+        {
+            field = value;
+            OnMenuItemSelected(field ?? string.Empty);
+        }
+    }
 }

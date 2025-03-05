@@ -3,12 +3,27 @@
 
 <div class="columns">
     <div class="column is-one-fifth">
-        <SideMenu></SideMenu>
+        <SideMenu OnMenuItemSelected="OnMenuItemSelected"></SideMenu>
     </div>
     <div class="column">
+        @switch (ActiveSection)
+        {
+            case "EnvironmentInfo":
+                <EnvironmentInfoSection />
+                break;
+            default:
+                break;
+        }
     </div>
 </div>
 
 @code {
+    public string ActiveSection { get; set; } = string.Empty;
 
+    private void OnMenuItemSelected(string selected)
+    {
+        ActiveSection = selected;
+
+        StateHasChanged();
+    }
 }

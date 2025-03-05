@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using ArchiSaves.Core.Storage;
+using System.Text;
 
 namespace ArchiSaves.Core.Configurations;
 
@@ -6,10 +7,14 @@ public class DeviceConfig
 {
     private readonly string appDataFolder;
 
+    public IStorage Storage { get; private set; }
+
     public GameInstallationsConfig GameInstallationsConfig { get; }
 
-    public DeviceConfig(string appDataFolder, IFileSelector fileSelector)
+    public DeviceConfig(IEnvironmentPathsResolver environmentPathsResolver, IFileSelector fileSelector)
     {
+        appDataFolder = environmentPathsResolver.GetPath(EnvironmentPath.ArchiSavesApplicationData);
+
         try
         {
             GameInstallationsConfig = new GameInstallationsConfig(File.ReadAllLines(Path.Combine(appDataFolder, "gamedirs.dat"), Encoding.UTF8), fileSelector);
@@ -19,7 +24,7 @@ public class DeviceConfig
             GameInstallationsConfig = new GameInstallationsConfig([], fileSelector);
         }
 
-        this.appDataFolder = appDataFolder;
+        Storage = new LocalDiskStorage(Path.Combine(environmentPathsResolver.GetPath(EnvironmentPath.UserHome), "Desktop", "Test Backups"));
     }
 
     public void Save()

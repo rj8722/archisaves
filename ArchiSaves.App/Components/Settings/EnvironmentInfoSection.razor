@@ -1,0 +1,20 @@
+﻿@inject AppService AppService
+
+<h1 class="title">Environment Info</h1>
+<div class="box">
+    <p class="title is-5">Paths</p>
+</div>
+<div class="box">
+    <p class="title is-5">Steam</p>
+    Installed: @AppService.EnvironmentConfig.SteamConfig.IsInstalled
+    Path: @AppService.EnvironmentConfig.SteamConfig.InstallPath
+    Library Folders: <br>
+    @foreach (var libraryFolder in AppService.EnvironmentConfig.SteamConfig.LibraryFolders)
+    {
+        @libraryFolder <br>
+    }
+</div>
+
+@code {
+
+}

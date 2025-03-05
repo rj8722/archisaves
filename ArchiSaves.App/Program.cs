@@ -17,9 +17,10 @@ class Program
 
         appBuilder.Services.AddLogging();
         appBuilder.Services.AddSingleton<IFileSelector, PhotinoFileSelector>(_ => new PhotinoFileSelector(mainWindow!));
-        appBuilder.Services.AddSingleton(serviceProvider => new DeviceConfig(string.Empty, serviceProvider.GetRequiredService<IFileSelector>()));
+        appBuilder.Services.AddSingleton<IEnvironmentPathsResolver, WindowsEnvironmentPathsResolver>();
+        appBuilder.Services.AddSingleton<DeviceConfig>();
 
-        appBuilder.Services.AddSingleton(new EnvironmentConfig(new WindowsEnvironmentPathsResolver(), ConfigLoader.GetSteamConfig(new WindowsEnvironmentPathsResolver()), UplayConfig.Load(), null));
+        appBuilder.Services.AddSingleton(serviceProvider => new EnvironmentConfig(serviceProvider.GetRequiredService<IEnvironmentPathsResolver>(), ConfigLoader.GetSteamConfig(new WindowsEnvironmentPathsResolver()), UplayConfig.Load(), null));
         appBuilder.Services.AddSingleton<TaskProcessor>();
         appBuilder.Services.AddSingleton<AppService>();
         appBuilder.RootComponents.Add<Components.App>("app");

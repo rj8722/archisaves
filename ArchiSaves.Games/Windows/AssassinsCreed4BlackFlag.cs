@@ -5,7 +5,12 @@ namespace ArchiSaves.Games.Windows;
 [SaveHandler(Name = "Assassin's Creed IV: Black Flag")]
 public class AssassinsCreed4BlackFlag : GameSaveDefinitions
 {
-    private class Standard : UplayGameSaveHandler
+    private class Steam : UplayGameSaveHandler
+    {
+        protected override string GetSavePath() => UplaySaveFolder("437");
+    }
+
+    private class Uplay : UplayGameSaveHandler
     {
         protected override string GetSavePath() => UplaySaveFolder("273");
     }

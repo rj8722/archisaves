@@ -1,5 +1,6 @@
 ﻿using ArchiSaves.Core.Compression;
 using ArchiSaves.Core.Games;
+using ArchiSaves.Core.Storage;
 
 namespace ArchiSaves.Core.Tasks;
 
@@ -9,6 +10,7 @@ public class BackupTask : IWorkerTask
     private readonly SHA1HashValue storedBackupHash;
 
     private readonly IArchive archive;
+    private readonly IStorage storage;
 
     private readonly Action<IWorkerTask> onStatusUpdate;
 
@@ -20,12 +22,13 @@ public class BackupTask : IWorkerTask
     public string Type => "Backup";
 
 
-    public BackupTask(BaseSaveHandler saveHandler, SHA1HashValue storedBackupHash, IArchive archive, Action<IWorkerTask> onStatusUpdate)
+    public BackupTask(BaseSaveHandler saveHandler, SHA1HashValue storedBackupHash, IArchive archive, IStorage storage, Action<IWorkerTask> onStatusUpdate)
     {
         this.saveHandler = saveHandler;
         this.storedBackupHash = storedBackupHash;
 
         this.archive = archive;
+        this.storage = storage;
 
         this.onStatusUpdate = onStatusUpdate;
 
@@ -49,6 +52,9 @@ public class BackupTask : IWorkerTask
                 onStatusUpdate(this);
 
                 archive.WithArchiveWriter(saveHandler.Backup);
+
+                Status = "Saving Backup";
+                storage.Store(archive, 1, null);
 
                 State = WorkerTaskState.Completed;
                 Status = string.Empty;

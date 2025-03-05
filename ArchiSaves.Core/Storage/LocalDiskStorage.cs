@@ -12,6 +12,11 @@ public class LocalDiskStorage(string backupFolder) : IStorage
 
     public void Store(IArchive archive, int slot, SHA1HashValue hashValue)
     {
-        throw new NotImplementedException();
+        var filePath = Path.Combine(backupFolder, GetFinalArchiveName(archive, slot));
+        using var fileStream = File.Create(filePath);
+
+        archive.WithReadStream(reader => reader.CopyTo(fileStream));
     }
+
+    private string GetFinalArchiveName(IArchive archive, int slot) => $"{archive.SaveId}-Slot{slot}.{archive.FileExtension}";
 }

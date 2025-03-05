@@ -11,7 +11,9 @@
             <ul>
                 @foreach (var version in game.Versions)
                 {
-                    <li>@version</li>
+                    <li>
+                        @version <button type="button" class="button" @onclick="() => AppService.CreateBackup(game, version, 1)" @onclick:preventDefault>Backup</button>
+                    </li>
                 }
             </ul>
         </li>
