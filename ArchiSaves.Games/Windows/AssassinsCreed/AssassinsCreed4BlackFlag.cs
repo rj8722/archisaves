@@ -1,6 +1,6 @@
 ﻿using ArchiSaves.Core.Games;
 
-namespace ArchiSaves.Games.Windows;
+namespace ArchiSaves.Games.Windows.AssassinsCreed;
 
 [SaveHandler(Name = "Assassin's Creed IV: Black Flag")]
 public class AssassinsCreed4BlackFlag : GameSaveDefinitions

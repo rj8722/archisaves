@@ -13,7 +13,7 @@ public class AppService(EnvironmentConfig environmentConfig, DeviceConfig device
     public DeviceConfig DeviceConfig { get; } = deviceConfig;
     public TaskProcessor TaskProcessor { get; } = taskProcessor;
 
-    public ImplementedGame[] GetImplementedGames() => GameSaveDefinitions.GetList(typeof(AssassinsCreed4BlackFlag).Assembly);
+    public ImplementedGame[] GetImplementedGames() => GameSaveDefinitions.GetList(typeof(_TestGame).Assembly);
 
     public void CreateBackup(ImplementedGame game, string version, int slot)
     {
