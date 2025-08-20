@@ -1,13 +1,16 @@
 ﻿using ArchiSaves.Core.Compression;
 using ArchiSaves.Core.Games;
+using ArchiSaves.Core.HashValues;
 using ArchiSaves.Core.Storage;
+using System.Security.Cryptography;
 
 namespace ArchiSaves.Core.Tasks;
 
 public class BackupTask : IWorkerTask
 {
     private readonly BaseSaveHandler saveHandler;
-    private readonly SHA1HashValue storedBackupHash;
+    private readonly HashAlgorithm hash;
+    private readonly HashValue storedBackupHash;
 
     private readonly IArchive archive;
     private readonly IStorage storage;
@@ -22,9 +25,10 @@ public class BackupTask : IWorkerTask
     public string Type => "Backup";
 
 
-    public BackupTask(BaseSaveHandler saveHandler, SHA1HashValue storedBackupHash, IArchive archive, IStorage storage, Action<IWorkerTask> onStatusUpdate)
+    public BackupTask(BaseSaveHandler saveHandler, HashAlgorithm hash, HashValue storedBackupHash, IArchive archive, IStorage storage, Action<IWorkerTask> onStatusUpdate)
     {
         this.saveHandler = saveHandler;
+        this.hash = hash;
         this.storedBackupHash = storedBackupHash;
 
         this.archive = archive;
@@ -51,10 +55,17 @@ public class BackupTask : IWorkerTask
                 Status = "Creating Backup";
                 onStatusUpdate(this);
 
-                archive.WithArchiveWriter(saveHandler.Backup);
+                var hashValue = archive.WithArchiveWriter(saveHandler.Backup, hash);
+
+                if (storedBackupHash == hashValue)
+                {
+                    Status = "Latest version is already backed up.";
+                    onStatusUpdate(this);
+                    return;
+                }
 
                 Status = "Saving Backup";
-                storage.Store(archive, 1, null);
+                storage.Store(archive, 1, hashValue);
 
                 State = WorkerTaskState.Completed;
                 Status = string.Empty;

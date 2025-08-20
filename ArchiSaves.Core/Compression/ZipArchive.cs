@@ -1,4 +1,6 @@
-﻿
+﻿using ArchiSaves.Core.HashValues;
+using System.Security.Cryptography;
+
 namespace ArchiSaves.Core.Compression;
 
 public class ZipArchive(string saveId, string backupArchivesPath) : IArchive
@@ -21,7 +23,7 @@ public class ZipArchive(string saveId, string backupArchivesPath) : IArchive
         action(archive);
     }
 
-    public void WithArchiveWriter(Action<IArchiveWriter> action)
+    public HashValue WithArchiveWriter(Action<IArchiveWriter> action, HashAlgorithm hash)
     {
         using var bufferStream = new MemoryStream();
 
@@ -32,21 +34,23 @@ public class ZipArchive(string saveId, string backupArchivesPath) : IArchive
         bufferStream.Seek(0, SeekOrigin.Begin);
 
         WithWriteStream(bufferStream.CopyTo);
+
+        return null;
     }
 
     public void WithReadStream(Action<Stream> action)
     {
-        using var fileStream = File.OpenRead(GetZipLzPath());
+        using var fileStream = File.OpenRead(GetZipPath());
 
         action(fileStream);
     }
 
     public void WithWriteStream(Action<Stream> action)
     {
-        using var fileStream = File.OpenWrite(GetZipLzPath());
+        using var fileStream = File.OpenWrite(GetZipPath());
 
         action(fileStream);
     }
 
-    private string GetZipLzPath() => Path.Combine(backupArchivesPath, $"{SaveId}.{FileExtension}");
+    private string GetZipPath() => Path.Combine(backupArchivesPath, $"{SaveId}.{FileExtension}");
 }

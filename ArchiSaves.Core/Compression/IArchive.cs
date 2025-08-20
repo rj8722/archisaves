@@ -1,9 +1,12 @@
-﻿namespace ArchiSaves.Core.Compression;
+﻿using ArchiSaves.Core.HashValues;
+using System.Security.Cryptography;
+
+namespace ArchiSaves.Core.Compression;
 
 public interface IArchive
 {
     void WithArchiveReader(Action<IArchiveReader> action);
-    void WithArchiveWriter(Action<IArchiveWriter> action);
+    HashValue WithArchiveWriter(Action<IArchiveWriter> action, HashAlgorithm hash);
     void WithReadStream(Action<Stream> action);
     void WithWriteStream(Action<Stream> action);
 

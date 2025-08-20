@@ -1,6 +1,5 @@
-﻿
+﻿using ArchiSaves.Core.HashValues;
 using SharpCompress.Compressors.LZMA;
-using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
 namespace ArchiSaves.Core.Compression;
@@ -25,7 +24,7 @@ public class ZipLzArchive(string saveId, string backupArchivesPath) : IArchive
         action(archive);
     }
 
-    public void WithArchiveWriter(Action<IArchiveWriter> action)
+    public HashValue WithArchiveWriter(Action<IArchiveWriter> action, HashAlgorithm hash)
     {
         using var bufferStream = new MemoryStream();
 
@@ -35,7 +34,7 @@ public class ZipLzArchive(string saveId, string backupArchivesPath) : IArchive
         }
         bufferStream.Seek(0, SeekOrigin.Begin);
 
-        var sha1Hash = WithCompressionStream(bufferStream.CopyTo);
+        return WithCompressionStream(bufferStream.CopyTo, hash);
     }
 
     public void WithReadStream(Action<Stream> action)
@@ -52,15 +51,14 @@ public class ZipLzArchive(string saveId, string backupArchivesPath) : IArchive
         action(fileStream);
     }
 
-    private SHA1HashValue WithCompressionStream(Action<Stream> action)
+    private HashValue WithCompressionStream(Action<Stream> action, HashAlgorithm hash)
     {
         var filePath = GetZipLzPath();
 
         if (File.Exists(filePath)) File.Delete(filePath);
 
         using var fileStream = File.Create(filePath);
-        using var sha1Hash = SHA1.Create();
-        using var hashWriter = new CryptoStream(fileStream, sha1Hash, CryptoStreamMode.Write);
+        using var hashWriter = new CryptoStream(fileStream, hash, CryptoStreamMode.Write);
         using var lzipStream = new LZipStream(hashWriter, SharpCompress.Compressors.CompressionMode.Compress);
 
         action(lzipStream);
@@ -68,8 +66,7 @@ public class ZipLzArchive(string saveId, string backupArchivesPath) : IArchive
         lzipStream.Close();
         hashWriter.FlushFinalBlock();
 
-        var sha1String = string.Join("", sha1Hash.Hash.Select(x => x.ToString("x2")));
-        return new SHA1HashValue(sha1String);
+        return HashValue.Create(hash);
     }
 
     private void WithDecompressionStream(Action<Stream> action)
