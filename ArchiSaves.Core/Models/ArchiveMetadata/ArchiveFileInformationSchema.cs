@@ -1,6 +1,6 @@
-﻿namespace ArchiSaves.Core.Models;
+﻿namespace ArchiSaves.Core.Models.ArchiveMetadata;
 
-public class ArchiveFileInformation
+public class ArchiveFileInformationSchema
 {
     public string Path { get; set; }
     public DateTime LastModified { get; set; }

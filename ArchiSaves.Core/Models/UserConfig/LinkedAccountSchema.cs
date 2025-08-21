@@ -1,6 +1,6 @@
-﻿namespace ArchiSaves.Core.Models;
+﻿namespace ArchiSaves.Core.Models.UserConfig;
 
-public class UserLinkedAccount
+public class LinkedAccountSchema
 {
     public int AccountType { get; set; }
     public string AccountId { get; set; } = string.Empty;

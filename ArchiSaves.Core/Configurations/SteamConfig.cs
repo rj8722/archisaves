@@ -1,5 +1,5 @@
 ﻿using ArchiSaves.Core.Exceptions;
-using ArchiSaves.Core.Models;
+using ArchiSaves.Core.Models.UserConfig;
 
 namespace ArchiSaves.Core.Configurations;
 
@@ -30,7 +30,7 @@ public class SteamConfig(bool isInstalled, string installPath, string[] libraryF
         throw new SteamGameInstallNotFoundException("Game installation directory could not be found.");
     }
 
-    public UserLinkedAccount[] FindLinkableAccounts()
+    public LinkedAccountSchema[] FindLinkableAccounts()
     {
         var offset = 76561197960265728L;
         var accountsRootKey = new VDFDocument(Path.Combine(InstallPath, "config", "loginusers.vdf")).Load();
@@ -39,7 +39,7 @@ public class SteamConfig(bool isInstalled, string installPath, string[] libraryF
         return accounts.Select(a =>
         {
             var details = a.Value as Dictionary<string, object>;
-            return new UserLinkedAccount()
+            return new LinkedAccountSchema()
             {
                 AccountType = 1,
                 AccountId = (long.Parse(a.Key) - offset).ToString(),

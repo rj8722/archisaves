@@ -1,13 +1,10 @@
-﻿using ArchiSaves.Core.Storage;
-using System.Text;
+﻿using System.Text;
 
 namespace ArchiSaves.Core.Configurations;
 
 public class DeviceConfig
 {
     private readonly string appDataFolder;
-
-    public IStorage Storage { get; private set; }
 
     public GameInstallationsConfig GameInstallationsConfig { get; }
 
@@ -23,8 +20,6 @@ public class DeviceConfig
         {
             GameInstallationsConfig = new GameInstallationsConfig([], fileSelector);
         }
-
-        Storage = new LocalDiskStorage(Path.Combine(environmentPathsResolver.GetPath(EnvironmentPath.UserHome), "Desktop", "Test Backups"));
     }
 
     public void Save()

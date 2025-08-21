@@ -1,16 +1,16 @@
-﻿using ArchiSaves.Core.Models;
+﻿using ArchiSaves.Core.Models.ArchiveMetadata;
 
 namespace ArchiSaves.Core.Compression;
 
 public class ArchiveDetailsCollector : BaseArchiveWriter
 {
-    private readonly List<ArchiveFileInformation> files = [];
+    private readonly List<ArchiveFileInformationSchema> files = [];
 
     public override void AddFile(string filePath, string entryName)
     {
         var fileInfo = new FileInfo(filePath);
 
-        files.Add(new ArchiveFileInformation()
+        files.Add(new ArchiveFileInformationSchema()
         {
             Path = entryName,
             LastModified = fileInfo.LastWriteTimeUtc,
@@ -18,8 +18,8 @@ public class ArchiveDetailsCollector : BaseArchiveWriter
         });
     }
 
-    public UserSaveArchiveDetailsV1 GetArchiveDetails() => new UserSaveArchiveDetailsV1()
+    public ArchiveMetadataSchema GetArchiveDetails() => new ArchiveMetadataSchema()
     {
-        FileList = files.ToArray()
+        Files = files.ToArray()
     };
 }
