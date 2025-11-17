@@ -1,0 +1,20 @@
+﻿@using ArchiSaves.App.Dialogs
+@inject DialogService DialogService
+
+<div>
+    @foreach (var dialogContent in DialogService.Dialogs)
+    {
+        @dialogContent
+    }
+</div>
+
+@code {
+
+    protected override void OnInitialized()
+    {
+        DialogService.OnChanged += (_, _) =>
+        {
+            StateHasChanged();
+        };
+    }
+}

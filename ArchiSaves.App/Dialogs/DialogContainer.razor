@@ -1,0 +1,9 @@
+﻿<div class="modal is-active">
+    <div class="modal-background"></div>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

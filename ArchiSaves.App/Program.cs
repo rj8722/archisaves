@@ -1,3 +1,4 @@
+using ArchiSaves.App.Dialogs;
 using ArchiSaves.Core;
 using ArchiSaves.Core.Configurations;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,7 @@ class Program
 
         appBuilder.Services.AddSingleton(serviceProvider => new EnvironmentConfig(serviceProvider.GetRequiredService<IEnvironmentPathsResolver>(), ConfigLoader.GetSteamConfig(new WindowsEnvironmentPathsResolver()), UplayConfig.Load(), null));
         appBuilder.Services.AddSingleton<TaskProcessor>();
+        appBuilder.Services.AddSingleton<DialogService>();
         appBuilder.Services.AddSingleton<AppService>();
         appBuilder.RootComponents.Add<Components.App>("app");
 

@@ -1,0 +1,44 @@
+﻿using Microsoft.AspNetCore.Components;
+
+namespace ArchiSaves.App.Dialogs;
+
+public class DialogService
+{
+    private readonly List<RenderFragment> dialogs = [];
+
+    public event EventHandler? OnChanged;
+
+    public IEnumerable<RenderFragment> Dialogs => dialogs;
+
+    public DialogService()
+    {
+    }
+
+    public async Task<TResult> ShowAsync<TClass, TResult>() where TClass : BaseDialog<TResult>
+    {
+        var tcs = new TaskCompletionSource<TResult>();
+
+        var contentFragment = new RenderFragment(builder =>
+        {
+            builder.OpenComponent<TClass>(0);
+            builder.AddComponentParameter(1, nameof(BaseDialog<>.Result), tcs);
+            builder.CloseComponent();
+        });
+        var containerFragment = new RenderFragment(builder =>
+        {
+            builder.OpenComponent<DialogContainer>(0);
+            builder.AddComponentParameter(1, nameof(DialogContainer.ChildContent), contentFragment);
+            builder.CloseComponent();
+        });
+
+        dialogs.Add(containerFragment);
+        OnChanged?.Invoke(this, EventArgs.Empty);
+
+        var result = await tcs.Task;
+
+        dialogs.Remove(containerFragment);
+        OnChanged?.Invoke(this, EventArgs.Empty);
+
+        return result;
+    }
+}
