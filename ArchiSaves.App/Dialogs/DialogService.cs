@@ -14,7 +14,43 @@ public class DialogService
     {
     }
 
-    public async Task<TResult> ShowAsync<TClass, TResult>() where TClass : BaseDialog<TResult>
+    public async Task ShowAsync<TClass>(DialogParameters<TClass>? parameters = default) where TClass : BaseDialogVoid
+    {
+        var tcs = new TaskCompletionSource();
+
+        var contentFragment = new RenderFragment(builder =>
+        {
+            builder.OpenComponent<TClass>(0);
+            builder.AddComponentParameter(1, nameof(BaseDialogVoid.Result), tcs);
+
+            if (parameters != null)
+            {
+                var parameterSequence = 2;
+                foreach (var parameter in parameters)
+                {
+                    builder.AddComponentParameter(parameterSequence++, parameter.Key, parameter.Value);
+                }
+            }
+
+            builder.CloseComponent();
+        });
+        var containerFragment = new RenderFragment(builder =>
+        {
+            builder.OpenComponent<DialogContainer>(0);
+            builder.AddComponentParameter(1, nameof(DialogContainer.ChildContent), contentFragment);
+            builder.CloseComponent();
+        });
+
+        dialogs.Add(containerFragment);
+        OnChanged?.Invoke(this, EventArgs.Empty);
+
+        await tcs.Task;
+
+        dialogs.Remove(containerFragment);
+        OnChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public async Task<TResult> ShowAsync<TClass, TResult>(DialogParameters<TClass>? parameters = default) where TClass : BaseDialog<TResult>
     {
         var tcs = new TaskCompletionSource<TResult>();
 
@@ -22,6 +58,16 @@ public class DialogService
         {
             builder.OpenComponent<TClass>(0);
             builder.AddComponentParameter(1, nameof(BaseDialog<>.Result), tcs);
+
+            if (parameters != null)
+            {
+                var parameterSequence = 2;
+                foreach (var parameter in parameters)
+                {
+                    builder.AddComponentParameter(parameterSequence++, parameter.Key, parameter.Value);
+                }
+            }
+
             builder.CloseComponent();
         });
         var containerFragment = new RenderFragment(builder =>

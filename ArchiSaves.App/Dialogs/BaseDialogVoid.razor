@@ -1,0 +1,9 @@
+﻿@code {
+    [Parameter]
+    public required TaskCompletionSource Result { get; set; }
+
+    public void Close()
+    {
+        Result.SetResult();
+    }
+}
