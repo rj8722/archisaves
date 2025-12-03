@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
 
-namespace ArchiSaves.Core;
+namespace ArchiSaves.Core.NonPortable.Windows;
 
-public class WindowsEnvironmentPathsResolver : IEnvironmentPathsResolver
+public class EnvironmentPathsResolver : IEnvironmentPathsResolver
 {
     public string GetPath(EnvironmentPath path) => path switch
     {

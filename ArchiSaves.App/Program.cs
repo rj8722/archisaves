@@ -1,6 +1,4 @@
-using ArchiSaves.App.Dialogs;
 using ArchiSaves.Core;
-using ArchiSaves.Core.Configurations;
 using Microsoft.Extensions.DependencyInjection;
 using Photino.Blazor;
 using Photino.NET;
@@ -18,13 +16,8 @@ class Program
 
         appBuilder.Services.AddLogging();
         appBuilder.Services.AddSingleton<IFileSelector, PhotinoFileSelector>(_ => new PhotinoFileSelector(mainWindow!));
-        appBuilder.Services.AddSingleton<IEnvironmentPathsResolver, WindowsEnvironmentPathsResolver>();
-        appBuilder.Services.AddSingleton<DeviceConfig>();
 
-        appBuilder.Services.AddSingleton(serviceProvider => new EnvironmentConfig(serviceProvider.GetRequiredService<IEnvironmentPathsResolver>(), ConfigLoader.GetSteamConfig(new WindowsEnvironmentPathsResolver()), UplayConfig.Load(), null));
-        appBuilder.Services.AddSingleton<TaskProcessor>();
-        appBuilder.Services.AddSingleton<DialogService>();
-        appBuilder.Services.AddSingleton<AppService>();
+        appBuilder.Services.AddAppServices();
         appBuilder.RootComponents.Add<Components.App>("app");
 
         var app = appBuilder.Build();

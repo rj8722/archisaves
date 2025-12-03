@@ -47,4 +47,6 @@ public class SteamConfig(bool isInstalled, string installPath, string[] libraryF
             };
         }).ToArray();
     }
+
+    public static SteamConfig Empty => new(false, string.Empty, []);
 }

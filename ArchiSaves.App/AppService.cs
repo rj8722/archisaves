@@ -7,11 +7,11 @@ using ArchiSaves.Games.Windows;
 
 namespace ArchiSaves.App;
 
-public class AppService(EnvironmentConfig environmentConfig, DeviceConfig deviceConfig, TaskProcessor taskProcessor)
+public class AppService(ConfigurationService configurationService, TaskProcessor taskProcessor)
 {
-    public EnvironmentConfig EnvironmentConfig { get; } = environmentConfig;
-    public DeviceConfig DeviceConfig { get; } = deviceConfig;
     public TaskProcessor TaskProcessor { get; } = taskProcessor;
+
+    public ConfigurationService ConfigurationService { get; } = configurationService;
 
     public ImplementedGame[] GetImplementedGames() => GameSaveDefinitions.GetList(typeof(_TestGame).Assembly);
 

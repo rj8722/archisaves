@@ -1,6 +1,6 @@
-namespace ArchiSaves.Core;
+namespace ArchiSaves.Core.NonPortable.MacOS;
 
-public class MacEnvironmentPathsResolver : IEnvironmentPathsResolver
+public class EnvironmentPathsResolver : IEnvironmentPathsResolver
 {
     public string GetPath(EnvironmentPath path) => path switch
     {

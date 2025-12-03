@@ -14,10 +14,10 @@ public class EnvironmentConfig
     public string UserAppDataLocalLow { get; }
 
     public SteamConfig SteamConfig { get; }
-    public IUplayConfig UplayConfig { get; }
+    public UplayConfig UplayConfig { get; }
     public IGogConfig GogConfig { get; }
 
-    public EnvironmentConfig(IEnvironmentPathsResolver environmentPathsResolver, SteamConfig steamConfig, IUplayConfig uplayConfig, IGogConfig gogConfig)
+    public EnvironmentConfig(IEnvironmentPathsResolver environmentPathsResolver, SteamConfig steamConfig, UplayConfig uplayConfig, IGogConfig gogConfig)
     {
         Platform = OSPlatform.Windows;
 

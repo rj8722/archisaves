@@ -3,9 +3,8 @@
         Settings
     </p>
     <ul class="menu-list">
-        <li><a class="is-active" @onclick="@(() => Selected = "Application")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-box-archive"></i></span> Application</a></li>
-        <li><a @onclick="@(() => Selected = "LinkedAccounts")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-users"></i></span> Linked Accounts</a></li>
-        <li><a @onclick="@(() => Selected = "EnvironmentInfo")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-desktop"></i></span> Environment Info</a></li>
+        <li><a class="@(Selected == "Application" ? "is-active" : string.Empty)" @onclick="@(() => Selected = "Application")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-box-archive"></i></span> Application</a></li>
+        <li><a class="@(Selected == "EnvironmentInfo" ? "is-active" : string.Empty)" @onclick="@(() => Selected = "EnvironmentInfo")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-desktop"></i></span> Environment Info</a></li>
     </ul>
 </aside>
 
@@ -21,5 +20,5 @@
             field = value;
             OnMenuItemSelected(field ?? string.Empty);
         }
-    }
+    } = "Application";
 }

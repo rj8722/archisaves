@@ -8,6 +8,9 @@
     <div class="column">
         @switch (ActiveSection)
         {
+            case "Application":
+                <ApplicationSection />
+                break;
             case "EnvironmentInfo":
                 <EnvironmentInfoSection />
                 break;
@@ -18,7 +21,7 @@
 </div>
 
 @code {
-    public string ActiveSection { get; set; } = string.Empty;
+    public string ActiveSection { get; set; } = "Application";
 
     private void OnMenuItemSelected(string selected)
     {

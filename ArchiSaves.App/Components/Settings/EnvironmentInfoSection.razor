@@ -1,4 +1,4 @@
-﻿@inject AppService AppService
+﻿@inject ConfigurationService ConfigurationService
 
 <h1 class="title">Environment Info</h1>
 <div class="box">
@@ -6,13 +6,18 @@
 </div>
 <div class="box">
     <p class="title is-5">Steam</p>
-    Installed: @AppService.EnvironmentConfig.SteamConfig.IsInstalled
-    Path: @AppService.EnvironmentConfig.SteamConfig.InstallPath
+    Installed: @ConfigurationService.EnvironmentConfig.SteamConfig.IsInstalled<br>
+    Path: @ConfigurationService.EnvironmentConfig.SteamConfig.InstallPath<br><br>
     Library Folders: <br>
-    @foreach (var libraryFolder in AppService.EnvironmentConfig.SteamConfig.LibraryFolders)
+    @foreach (var libraryFolder in ConfigurationService.EnvironmentConfig.SteamConfig.LibraryFolders)
     {
         @libraryFolder <br>
     }
+</div>
+<div class="box">
+    <p class="title is-5">Ubisoft Connect</p>
+    Installed: @ConfigurationService.EnvironmentConfig.UplayConfig.IsInstalled<br>
+    Path: @ConfigurationService.EnvironmentConfig.UplayConfig.InstallPath
 </div>
 
 @code {
