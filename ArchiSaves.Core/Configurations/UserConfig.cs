@@ -5,17 +5,17 @@ namespace ArchiSaves.Core.Configurations;
 
 public class UserConfig
 {
-    public IStorage Storage { get; private set; }
+    public IStorage Storage { get; }
 
     public LinkedAccount? SteamAccount { get; }
     public LinkedAccount? UplayAccount { get; }
 
-    public UserConfig(LinkedAccount? steamAccount, LinkedAccount? uplayAccount)
+    public UserConfig(IStorage storage, LinkedAccount? steamAccount, LinkedAccount? uplayAccount)
     {
         SteamAccount = steamAccount;
         UplayAccount = uplayAccount;
 
-        Storage = new LocalDiskStorage(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Desktop", "Test Backups"));
+        Storage = storage;
     }
 
     public void RequiresSteamAccountLinked()
@@ -28,25 +28,9 @@ public class UserConfig
         if (UplayAccount == null) throw new Exception("Uplay account missing.");
     }
 
-    public class LinkedAccount
+    public class LinkedAccount(string id, string name)
     {
-        public string Id { get; }
-        public string Name { get; }
-
-        public LinkedAccount(string id, string name)
-        {
-            Id = id;
-            Name = name;
-        }
-    }
-
-    public static UserConfig Load(IEnumerable<LinkedAccountSchema> linkedAccounts)
-    {
-        var projection = linkedAccounts.Select(a => new { a.AccountType, LinkedAccount = new LinkedAccount(a.AccountId, a.AccountDisplayName) });
-
-        return new UserConfig(
-            projection.SingleOrDefault(a => a.AccountType == 1)?.LinkedAccount,
-            projection.SingleOrDefault(a => a.AccountType == 2)?.LinkedAccount
-        );
+        public string Id { get; } = id;
+        public string Name { get; } = name;
     }
 }

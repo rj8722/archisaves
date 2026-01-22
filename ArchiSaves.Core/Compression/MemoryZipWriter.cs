@@ -9,6 +9,8 @@ public class MemoryZipWriter(MemoryStream inputStream, bool useCompression) : Ba
 
     public override void AddFile(string filePath, string entryName)
     {
+        base.AddFile(filePath, entryName);
+
         _ = archive.CreateEntryFromFile(filePath, entryName, compressionLevel);
     }
 

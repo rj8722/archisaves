@@ -1,4 +1,5 @@
 ﻿using ArchiSaves.Core.HashValues;
+using ArchiSaves.Core.Models.ArchiveMetadata;
 using System.Security.Cryptography;
 
 namespace ArchiSaves.Core.Compression;
@@ -7,6 +8,8 @@ public class ZipArchive(string saveId, string backupArchivesPath) : IArchive
 {
     public string SaveId => saveId;
     public string FileExtension => "zip";
+
+    public ArchiveFileInformationSchema[] Files { get; private set; } = [];
 
     public void WithArchiveReader(Action<IArchiveReader> action)
     {
@@ -30,6 +33,8 @@ public class ZipArchive(string saveId, string backupArchivesPath) : IArchive
         using (var archive = new MemoryZipWriter(bufferStream, true))
         {
             action(archive);
+
+            Files = archive.GetArchiveDetails();
         }
         bufferStream.Seek(0, SeekOrigin.Begin);
 

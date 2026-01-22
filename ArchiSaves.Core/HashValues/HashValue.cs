@@ -1,12 +1,15 @@
 ﻿using System.Security.Cryptography;
+using System.Text.Json.Serialization;
 
 namespace ArchiSaves.Core.HashValues;
 
+[JsonDerivedType(typeof(MD5HashValue), "MD5")]
+[JsonDerivedType(typeof(SHA1HashValue), "SHA1")]
 public abstract class HashValue
 {
-    protected readonly string value;
+    public string Value { get; init; }
 
-    protected HashValue(string value) => this.value = value;
+    protected HashValue(string value) => Value = value;
 
     public override bool Equals(object? obj)
     {
@@ -18,12 +21,12 @@ public abstract class HashValue
         if (obj == null || obj.GetType() != GetType())
             return false;
 
-        return value.Equals((obj as HashValue).value);
+        return Value.Equals((obj as HashValue).Value);
     }
 
-    public override int GetHashCode() => value.GetHashCode();
+    public override int GetHashCode() => Value.GetHashCode();
 
-    public override string ToString() => value;
+    public override string ToString() => Value;
 
     public static bool operator ==(HashValue left, HashValue right) => left.Equals(right);
     public static bool operator !=(HashValue left, HashValue right) => !left.Equals(right);

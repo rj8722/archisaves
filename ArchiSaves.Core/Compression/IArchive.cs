@@ -1,4 +1,5 @@
 ﻿using ArchiSaves.Core.HashValues;
+using ArchiSaves.Core.Models.ArchiveMetadata;
 using System.Security.Cryptography;
 
 namespace ArchiSaves.Core.Compression;
@@ -12,4 +13,5 @@ public interface IArchive
 
     string FileExtension { get; }
     string SaveId { get; }
+    ArchiveFileInformationSchema[] Files { get; }
 }

@@ -15,6 +15,8 @@ public class BackupTask : IWorkerTask
     private readonly IArchive archive;
     private readonly IStorage storage;
 
+    private readonly int slot;
+
     private readonly Action<IWorkerTask> onStatusUpdate;
 
     public Guid Id { get; }
@@ -25,7 +27,7 @@ public class BackupTask : IWorkerTask
     public string Type => "Backup";
 
 
-    public BackupTask(BaseSaveHandler saveHandler, HashAlgorithm hash, HashValue storedBackupHash, IArchive archive, IStorage storage, Action<IWorkerTask> onStatusUpdate)
+    public BackupTask(BaseSaveHandler saveHandler, HashAlgorithm hash, HashValue storedBackupHash, IArchive archive, IStorage storage, int slot, Action<IWorkerTask> onStatusUpdate)
     {
         this.saveHandler = saveHandler;
         this.hash = hash;
@@ -33,6 +35,8 @@ public class BackupTask : IWorkerTask
 
         this.archive = archive;
         this.storage = storage;
+
+        this.slot = slot;
 
         this.onStatusUpdate = onStatusUpdate;
 
@@ -65,7 +69,7 @@ public class BackupTask : IWorkerTask
                 }
 
                 Status = "Saving Backup";
-                storage.Store(archive, 1, hashValue);
+                storage.Store(archive, slot, hashValue);
 
                 State = WorkerTaskState.Completed;
                 Status = string.Empty;
