@@ -49,7 +49,7 @@ public class BackupTask : IWorkerTask
 
     public Task RunAsync(CancellationToken token)
     {
-        return Task.Run(() =>
+        return Task.Run(async () =>
         {
             try
             {
@@ -69,7 +69,7 @@ public class BackupTask : IWorkerTask
                 }
 
                 Status = "Saving Backup";
-                storage.Store(archive, slot, hashValue);
+                await storage.Store(archive, slot, hashValue);
 
                 State = WorkerTaskState.Completed;
                 Status = string.Empty;

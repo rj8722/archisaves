@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Games.Windows.AssassinsCreed;
 
-[SaveHandler(Name = "Assassin's Creed Unity")]
+[SaveHandler(Name = "Assassin's Creed Unity", OperatingSystem = OS.Windows)]
 public class AssassinsCreedUnity : GameSaveDefinitions
 {
     private class Steam : UplayGameSaveHandler

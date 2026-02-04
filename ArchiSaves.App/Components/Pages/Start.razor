@@ -1,0 +1,18 @@
+﻿@page "/"
+@using ArchiSaves.App.Components.Dialogs
+@using ArchiSaves.App.Dialogs
+@using ArchiSaves.Core.Games
+@inject DialogService DialogService
+
+<PageTitle>Start</PageTitle>
+
+<div class="container">
+    <button class="button is-large" @onclick="AddNewGameBackup">Add New Game Backup</button>
+</div>
+
+@code {
+    private async Task AddNewGameBackup()
+    {
+        await DialogService.ShowAsync<AddNewGameBackup>();
+    }
+}

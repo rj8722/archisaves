@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Games.Windows.Lego;
 
-[SaveHandler(Name = "LEGO City Undercover")]
+[SaveHandler(Name = "LEGO City Undercover", OperatingSystem = OS.Windows)]
 public class LegoCityUndercover : GameSaveDefinitions
 {
     private class Steam : SteamGameSaveHandler

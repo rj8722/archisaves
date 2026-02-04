@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Games.Windows.Lego;
 
-[SaveHandler(Name = "LEGO Batman 3: Beyond Gotham")]
+[SaveHandler(Name = "LEGO Batman 3: Beyond Gotham", OperatingSystem = OS.Windows)]
 public class LegoBatman3 : GameSaveDefinitions
 {
     private class Steam : SteamGameSaveHandler

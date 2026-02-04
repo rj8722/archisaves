@@ -1,4 +1,5 @@
-﻿using ArchiSaves.Core.HashValues;
+﻿using ArchiSaves.Core.Games;
+using ArchiSaves.Core.HashValues;
 using ArchiSaves.Core.Models.ArchiveMetadata;
 using System.Security.Cryptography;
 
@@ -12,6 +13,6 @@ public interface IArchive
     void WithWriteStream(Action<Stream> action);
 
     string FileExtension { get; }
-    string SaveId { get; }
+    SaveId SaveId { get; }
     ArchiveFileInformationSchema[] Files { get; }
 }

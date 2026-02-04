@@ -15,9 +15,9 @@ public abstract class GameSaveDefinitions
         return instance;
     }
 
-    public static ImplementedGame[] GetList(Assembly assembly)
+    public static ImplementedGame[] GetList(Assembly assembly, OS operatingSystem)
     {
-        return assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(GameSaveDefinitions))).Select(t => new ImplementedGame(t)).ToArray();
+        return [.. assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(GameSaveDefinitions))).Select(t => new ImplementedGame(t)).Where(t => t.OperatingSystem == operatingSystem)];
     }
 }
 
@@ -25,7 +25,8 @@ public class ImplementedGame(Type gameSaveDefinitionType)
 {
     public readonly string Id = gameSaveDefinitionType.Name;
     public readonly string Name = gameSaveDefinitionType.GetCustomAttribute<SaveHandlerAttribute>()?.Name ?? string.Empty;
-    public readonly string[] Versions = gameSaveDefinitionType.GetNestedTypes(BindingFlags.NonPublic).Select(t => t.Name).ToArray();
+    public readonly OS OperatingSystem = gameSaveDefinitionType.GetCustomAttribute<SaveHandlerAttribute>()?.OperatingSystem ?? OS.Unknown;
+    public readonly string[] Versions = [.. gameSaveDefinitionType.GetNestedTypes(BindingFlags.NonPublic).Select(t => t.Name)];
 
     public GameSaveDefinitions Instance => (GameSaveDefinitions)Activator.CreateInstance(gameSaveDefinitionType);
 }

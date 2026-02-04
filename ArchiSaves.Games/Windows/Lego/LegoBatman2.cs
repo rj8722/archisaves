@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Games.Windows.Lego;
 
-[SaveHandler(Name = "LEGO Batman 2: DC Super Heroes")]
+[SaveHandler(Name = "LEGO Batman 2: DC Super Heroes", OperatingSystem = OS.Windows)]
 public class LegoBatman2 : GameSaveDefinitions
 {
     private class Retail : StandardFolderSaveHandler

@@ -62,4 +62,7 @@ public abstract class StandardFolderSaveHandler : BaseSaveHandler
         foreach (var file in currentDirectory.GetFiles().Where(filter))
             file.Delete();
     }
+
+    // For opening folder in explorer
+    public string SaveFolderPath => GetSavePath();
 }

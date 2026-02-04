@@ -1,7 +1,49 @@
 ﻿@page "/games"
+@using ArchiSaves.Core.Games
+@inject AppService AppService
 
-<h3>Games</h3>
+<div class="columns">
+    <div class="column is-one-quarter scrollable-column p-0">
+        <nav class="panel is-shadowless is-radiusless has-border-left has-border-bottom has-border-right games-sidebar">
+            <div class="panel-block is-position-sticky has-background" style="top: 0">
+                <p class="control has-icons-left">
+                    <input class="input" type="text" placeholder="Search" @bind="searchTerm" @bind:event="oninput" />
+                    <span class="icon is-left">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </span>
+                </p>
+            </div>
+            @foreach (var save in FilteredTitles)
+            {
+                <a class="panel-block @(selectedGame == save.GameId ? "is-active has-background" : "")" @onclick="() => selectedGame = save.GameId">
+                    @save.GameId
+                </a>
+            }
+        </nav>
+    </div>
+    <div class="column">
+        <h1 class="title">@selectedGame</h1>
+        @foreach (var block in Enumerable.Range(0, 20))
+        {
+            <div class="box has-border is-shadowless">
+                <p class="title is-5">@block</p>
+            </div>
+        }
+    </div>
+</div>
+
 
 @code {
+    private SaveId[] Saves = [];
 
+    private IEnumerable<SaveId> FilteredTitles => string.IsNullOrWhiteSpace(searchTerm) ? Saves : Saves.Where(t => t.GameId.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase));
+
+    private string searchTerm = string.Empty;
+
+    private string selectedGame = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Saves = await AppService.ConfigurationService.UserConfig!.Storage.GetList();
+    }
 }

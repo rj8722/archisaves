@@ -1,13 +1,14 @@
-﻿using ArchiSaves.Core.HashValues;
+﻿using ArchiSaves.Core.Games;
+using ArchiSaves.Core.HashValues;
 using ArchiSaves.Core.Models.ArchiveMetadata;
 using SharpCompress.Compressors.LZMA;
 using System.Security.Cryptography;
 
 namespace ArchiSaves.Core.Compression;
 
-public class ZipLzArchive(string saveId, string backupArchivesPath) : IArchive
+public class ZipLzArchive(SaveId saveId, string backupArchivesPath) : IArchive
 {
-    public string SaveId => saveId;
+    public SaveId SaveId => saveId;
     public string FileExtension => "zip.lz";
 
     public ArchiveFileInformationSchema[] Files { get; private set; } = [];

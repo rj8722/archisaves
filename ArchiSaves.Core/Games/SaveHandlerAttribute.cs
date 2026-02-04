@@ -3,5 +3,6 @@
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
 public class SaveHandlerAttribute : Attribute
 {
-    public string Name { get; set; } = string.Empty;
+    public required string Name { get; set; }
+    public required OS OperatingSystem { get; set; }
 }

@@ -9,3 +9,44 @@ nav {
     font-size: 60%;
     font-weight: bold;
 }
+
+.has-border {
+    border-width: var(--bulma-control-border-width);
+    border-style: solid;
+    border-color: var(--bulma-border);
+}
+
+.has-border-left {
+    border-left-width: var(--bulma-control-border-width);
+    border-left-style: solid;
+    border-left-color: var(--bulma-border);
+}
+
+.has-border-right {
+    border-right-width: var(--bulma-control-border-width);
+    border-right-style: solid;
+    border-right-color: var(--bulma-border);
+}
+
+.has-border-bottom {
+    border-bottom-width: var(--bulma-control-border-width);
+    border-bottom-style: solid;
+    border-bottom-color: var(--bulma-border);
+}
+
+.has-border-top {
+    border-top-width: var(--bulma-control-border-width);
+    border-top-style: solid;
+    border-top-color: var(--bulma-border);
+}
+
+.scrollable-column {
+    height: calc(100vh - var(--bulma-navbar-height));
+    overflow-y: auto;
+    position: sticky;
+    top: var(--bulma-navbar-height);
+}
+
+.games-sidebar .panel-block:last-child {
+    border-radius: 0 !important;
+}

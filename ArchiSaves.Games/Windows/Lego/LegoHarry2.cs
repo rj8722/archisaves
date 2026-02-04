@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Games.Windows.Lego;
 
-[SaveHandler(Name = "LEGO Harry Potter: Years 5-7")]
+[SaveHandler(Name = "LEGO Harry Potter: Years 5-7", OperatingSystem = OS.Windows)]
 public class LegoHarry2 : GameSaveDefinitions
 {
     private class Retail : StandardFolderSaveHandler

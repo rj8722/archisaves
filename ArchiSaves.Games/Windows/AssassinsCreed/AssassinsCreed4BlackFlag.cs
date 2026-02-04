@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Games.Windows.AssassinsCreed;
 
-[SaveHandler(Name = "Assassin's Creed IV: Black Flag")]
+[SaveHandler(Name = "Assassin's Creed IV: Black Flag", OperatingSystem = OS.Windows)]
 public class AssassinsCreed4BlackFlag : GameSaveDefinitions
 {
     private class Steam : UplayGameSaveHandler

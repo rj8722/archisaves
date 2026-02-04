@@ -1,4 +1,5 @@
 ﻿using ArchiSaves.Core.Compression;
+using ArchiSaves.Core.Games;
 using ArchiSaves.Core.HashValues;
 using ArchiSaves.Core.Models.ArchiveMetadata;
 using System.Text.Json;
@@ -9,14 +10,14 @@ public class LocalDiskStorage(string backupFolder) : IStorage
 {
     private static readonly JsonSerializerOptions jsonOptions = new() { WriteIndented = true };
 
-    public void Retrieve(IArchive archive, int slot)
+    public Task Retrieve(IArchive archive, int slot)
     {
         throw new NotImplementedException();
     }
 
-    public void Store(IArchive archive, int slot, HashValue hashValue)
+    public Task Store(IArchive archive, int slot, HashValue hashValue)
     {
-        var saveFolderPath = Directory.CreateDirectory(Path.Combine(backupFolder, archive.SaveId));
+        var saveFolderPath = Directory.CreateDirectory(Path.Combine(backupFolder, archive.SaveId.ToString()));
 
         var filePath = Path.Combine(saveFolderPath.FullName, GetFinalArchiveName(archive, slot));
         using var fileStream = File.Create(filePath);
@@ -31,7 +32,11 @@ public class LocalDiskStorage(string backupFolder) : IStorage
         };
 
         File.WriteAllText(metadataFilePath, JsonSerializer.Serialize(archiveMetadata, jsonOptions));
+
+        return Task.CompletedTask;
     }
+
+    public Task<SaveId[]> GetList() => Task.FromResult(new DirectoryInfo(backupFolder).GetDirectories().Select(d => new SaveId(d.Name)).ToArray());
 
     private static string GetFinalArchiveName(IArchive archive, int slot) => $"Slot{slot:000}.{archive.FileExtension}";
 }

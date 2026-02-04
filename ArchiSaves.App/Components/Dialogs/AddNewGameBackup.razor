@@ -1,0 +1,54 @@
+﻿@using ArchiSaves.App.Dialogs
+@using ArchiSaves.Core.Games
+@inherits BaseDialogVoid
+@inject AppService AppService
+
+<div class="modal-card">
+    <header class="modal-card-head has-border-bottom">
+        <p class="modal-card-title">Add Backup</p>
+        <button class="delete" aria-label="close" @onclick="Close"></button>
+    </header>
+    <section class="modal-card-body pt-0" style="min-height: 45vh">
+        <nav class="panel is-shadowless is-radiusless has-border-left has-border-bottom has-border-right games-sidebar">
+            <div class="panel-block is-position-sticky has-background" style="top: 0">
+                <p class="control has-icons-left">
+                    <input class="input" type="text" placeholder="Search" @bind="searchTerm" @bind:event="oninput" @bind:after="@(() => selectedGame = null)" />
+                    <span class="icon is-left">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </span>
+                </p>
+            </div>
+            @foreach (var title in FilteredTitles)
+            {
+                <a class="panel-block @(selectedGame == title ? "is-active has-background" : "")" @onclick="() => selectedGame = title">
+                    @title.Name
+                </a>
+            }
+        </nav>
+    </section>
+    <footer class="modal-card-foot has-border-top">
+        <div class="buttons">
+            <button class="button is-success" disabled="@IsNotSelected" @onclick="@(() => AppService.CreateBackup(selectedGame!, selectedGame!.Versions.First(), 1))">Add</button>
+            <button class="button" @onclick="Close">Cancel</button>
+        </div>
+    </footer>
+</div>
+
+@code {
+    private ImplementedGame[] Games = [];
+
+    private IEnumerable<ImplementedGame> FilteredTitles => (string.IsNullOrWhiteSpace(searchTerm) || searchTerm.Length < 3) ? [] : Games.Where(g => g.Name.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase)).Take(5);
+
+    private string searchTerm = string.Empty;
+
+    private ImplementedGame? selectedGame = null;
+
+    private bool IsNotSelected => selectedGame == null;
+
+    protected override void OnInitialized()
+    {
+        Games = AppService.GetImplementedGames(OS.Windows);
+
+        base.OnInitialized();
+    }
+}

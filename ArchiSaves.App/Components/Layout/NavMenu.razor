@@ -1,15 +1,20 @@
-﻿<nav class="navbar has-shadow is-marginless" role="navigation" aria-label="title bar">
+﻿@inject IJSRuntime JS
+@inject AppService AppService
+<nav class="navbar has-shadow is-marginless is-fixed-top" role="navigation" aria-label="title bar">
 	<div class="container">
 		<div class="navbar-brand">
 			<div class="navbar-item" style="margin-right: 12px">ArchiSaves <span class="beta-label">BETA</span></div>
 		</div>
 		<div class="navbar-menu is-marginless">
 			<div class="navbar-start">
-				<NavLink ActiveClass="is-active" Match="NavLinkMatch.All" href="/" class="navbar-item is-tab"><span class="icon"><i class="fa-solid fa-home"></i></span>Home</NavLink>
+				<NavLink ActiveClass="is-active" Match="NavLinkMatch.All" href="/" class="navbar-item is-tab"><span class="icon"><i class="fa-solid fa-home"></i></span>Start</NavLink>
 				<NavLink ActiveClass="is-active" href="/games" class="navbar-item is-tab"><span class="icon"><i class="fa-solid fa-gamepad"></i></span>Games</NavLink>
 			</div>
 			<div class="navbar-end">
 				<NavLink ActiveClass="is-active" href="/settings" class="navbar-item is-tab"><span class="icon"><i class="fa-solid fa-gear"></i></span>Settings</NavLink>
+				<div class="navbar-item">
+					<button class="button is-small" @onclick="() => AppService.ToggleTheme(JS)"><span class="icon"><i class="fa fa-moon"></i></span></button>
+				</div>
 			</div>
 		</div>
 	</div>

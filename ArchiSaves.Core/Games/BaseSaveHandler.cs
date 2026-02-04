@@ -21,9 +21,11 @@ public abstract class BaseSaveHandler
 
     public string VersionId => GetType().Name;
 
-    public string SaveId => $"{GameId}-{VersionId}";
+    public SaveId SaveId => new(GameId, VersionId, OperatingSystem);
 
-    public string GameName => (Attribute.GetCustomAttribute(GetType().DeclaringType!, typeof(SaveHandlerAttribute)) as SaveHandlerAttribute).Name;
+    public string GameName => (Attribute.GetCustomAttribute(GetType().DeclaringType!, typeof(SaveHandlerAttribute)) as SaveHandlerAttribute)!.Name;
+
+    public OS OperatingSystem => (Attribute.GetCustomAttribute(GetType().DeclaringType!, typeof(SaveHandlerAttribute)) as SaveHandlerAttribute)!.OperatingSystem;
 
     public abstract void Backup(IArchiveWriter archiveWriter);
     public abstract void Restore(IArchiveReader archiveReader);

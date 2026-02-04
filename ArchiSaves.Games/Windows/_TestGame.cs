@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Games.Windows;
 
-[SaveHandler(Name = "Test Game")]
+[SaveHandler(Name = "Test Game", OperatingSystem = OS.Windows)]
 public class _TestGame : GameSaveDefinitions
 {
     private class Retail : StandardFolderSaveHandler

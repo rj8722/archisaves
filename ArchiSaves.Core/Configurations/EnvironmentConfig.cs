@@ -4,7 +4,6 @@ namespace ArchiSaves.Core.Configurations;
 
 public class EnvironmentConfig
 {
-    public OSPlatform Platform { get; }
     public string AppDataFolder { get; }
 
     public string UserProfile { get; }
@@ -19,8 +18,6 @@ public class EnvironmentConfig
 
     public EnvironmentConfig(IEnvironmentPathsResolver environmentPathsResolver, SteamConfig steamConfig, UplayConfig uplayConfig, IGogConfig gogConfig)
     {
-        Platform = OSPlatform.Windows;
-
         UserProfile = environmentPathsResolver.GetPath(EnvironmentPath.UserHome);
         UserDocuments = environmentPathsResolver.GetPath(EnvironmentPath.UserDocuments);
         UserAppData = environmentPathsResolver.GetPath(EnvironmentPath.UserAppData);

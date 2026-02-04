@@ -1,12 +1,13 @@
-﻿using ArchiSaves.Core.HashValues;
+﻿using ArchiSaves.Core.Games;
+using ArchiSaves.Core.HashValues;
 using ArchiSaves.Core.Models.ArchiveMetadata;
 using System.Security.Cryptography;
 
 namespace ArchiSaves.Core.Compression;
 
-public class ZipArchive(string saveId, string backupArchivesPath) : IArchive
+public class ZipArchive(SaveId saveId, string backupArchivesPath) : IArchive
 {
-    public string SaveId => saveId;
+    public SaveId SaveId => saveId;
     public string FileExtension => "zip";
 
     public ArchiveFileInformationSchema[] Files { get; private set; } = [];

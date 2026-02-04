@@ -1,0 +1,17 @@
+﻿@if (opened)
+{
+    <div class="tasks-container">
+        <h3>TasksPanel</h3>
+    </div>
+}
+else
+{
+    <div class="tasks-container-toggle">
+        <button class="button is-primary">Tasks</button>
+    </div>
+}
+
+@code {
+    private bool opened = false;
+
+}
