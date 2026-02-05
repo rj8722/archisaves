@@ -1,14 +1,28 @@
 ﻿using ArchiSaves.Core.Compression;
 using ArchiSaves.Core.Games;
 using ArchiSaves.Core.HashValues;
+using ArchiSaves.Core.Models;
 using ArchiSaves.Core.Models.ArchiveMetadata;
 using System.Text.Json;
 
 namespace ArchiSaves.Core.Storage;
 
-public class LocalDiskStorage(string backupFolder) : IStorage
+public class LocalDiskStorage : IStorage
 {
     private static readonly JsonSerializerOptions jsonOptions = new() { WriteIndented = true };
+
+    private readonly string backupFolder;
+
+    private readonly Func<SaveId[]> getListFunc;
+    private Lazy<SaveId[]> listCache;
+
+    public LocalDiskStorage(string backupFolder)
+    {
+        this.backupFolder = backupFolder;
+
+        getListFunc = () => [.. new DirectoryInfo(backupFolder).GetDirectories().Select(d => new SaveId(d.Name))];
+        listCache = new(getListFunc);
+    }
 
     public Task Retrieve(IArchive archive, int slot)
     {
@@ -19,7 +33,7 @@ public class LocalDiskStorage(string backupFolder) : IStorage
     {
         var saveFolderPath = Directory.CreateDirectory(Path.Combine(backupFolder, archive.SaveId.ToString()));
 
-        var filePath = Path.Combine(saveFolderPath.FullName, GetFinalArchiveName(archive, slot));
+        var filePath = Path.Combine(saveFolderPath.FullName, archive.GetFinalArchiveName(slot));
         using var fileStream = File.Create(filePath);
 
         archive.WithReadStream(reader => reader.CopyTo(fileStream));
@@ -33,10 +47,22 @@ public class LocalDiskStorage(string backupFolder) : IStorage
 
         File.WriteAllText(metadataFilePath, JsonSerializer.Serialize(archiveMetadata, jsonOptions));
 
+        ResetCache();
+
         return Task.CompletedTask;
     }
 
-    public Task<SaveId[]> GetList() => Task.FromResult(new DirectoryInfo(backupFolder).GetDirectories().Select(d => new SaveId(d.Name)).ToArray());
+    public Task<SaveId[]> GetList() => Task.FromResult(listCache.Value);
 
-    private static string GetFinalArchiveName(IArchive archive, int slot) => $"Slot{slot:000}.{archive.FileExtension}";
+    public Task<StoredArchiveModel[]> GetStoredArchives(SaveId saveId) =>
+        Task.FromResult(new DirectoryInfo(Path.Combine(backupFolder, saveId.ToString()))
+            .EnumerateFiles()
+            .Where(f => !f.Name.EndsWith(".json", StringComparison.InvariantCultureIgnoreCase))
+            .Select(StoredArchiveModel.ParseFileInfo)
+            .ToArray());
+
+    private void ResetCache()
+    {
+        listCache = new(getListFunc);
+    }
 }

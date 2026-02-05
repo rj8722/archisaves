@@ -15,4 +15,6 @@ public interface IArchive
     string FileExtension { get; }
     SaveId SaveId { get; }
     ArchiveFileInformationSchema[] Files { get; }
+
+    string GetFinalArchiveName(int slot) => $"Slot{slot:000}.{FileExtension}";
 }

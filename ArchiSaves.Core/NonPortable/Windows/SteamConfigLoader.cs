@@ -25,8 +25,6 @@ public class SteamConfigLoader : IConfigLoader<SteamConfig>
                 installPath = steamRegistryKey.GetValue("InstallPath") as string;
                 steamRegistryKey.Close();
 
-                libraryFolders.Add(Path.Combine(installPath, "steamapps"));
-
                 var libraryFoldersRootKey =
                     new VDFDocument(Path.Combine(installPath, @"steamapps\libraryfolders.vdf")).Load();
                 var folders = libraryFoldersRootKey["libraryfolders"] as Dictionary<string, object>;

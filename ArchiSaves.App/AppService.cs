@@ -27,18 +27,23 @@ public class AppService(ConfigurationService configurationService, TaskProcessor
     {
     }
 
+    public void OpenFolder(string folderPath)
+    {
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = folderPath,
+            UseShellExecute = true,
+            Verb = "open"
+        });
+    }
+
     public void OpenSaveFolder(ImplementedGame game, string version)
     {
-        var saveHandler = game.Instance.GetVersionInstance(version, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig);
+        var saveHandler = game.Instance.GetVersionInstance(version, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig!);
 
         if (saveHandler is StandardFolderSaveHandler standardSaveHandler)
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = standardSaveHandler.SaveFolderPath,
-                UseShellExecute = true,
-                Verb = "open"
-            });
+            OpenFolder(standardSaveHandler.SaveFolderPath);
         }
     }
 

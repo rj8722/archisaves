@@ -1,0 +1,31 @@
+﻿@inject AppService AppService
+@inject ConfigurationService ConfigurationService
+
+<h1 class="title">System Information</h1>
+<div class="box has-border is-shadowless">
+    <p class="title is-5">Paths</p>
+    Home: @FolderLink(ConfigurationService.EnvironmentConfig.UserProfile)<br>
+    Documents: @FolderLink(ConfigurationService.EnvironmentConfig.UserDocuments)<br>
+    AppData: @FolderLink(ConfigurationService.EnvironmentConfig.UserAppData)<br>
+    AppDataLocal: @FolderLink(ConfigurationService.EnvironmentConfig.UserAppDataLocal)<br>
+    AppDataLocalLow: @FolderLink(ConfigurationService.EnvironmentConfig.UserAppDataLocalLow)
+</div>
+<div class="box has-border is-shadowless">
+    <p class="title is-5">Steam</p>
+    Installed: @ConfigurationService.EnvironmentConfig.SteamConfig.IsInstalled<br>
+    Path: @FolderLink(ConfigurationService.EnvironmentConfig.SteamConfig.InstallPath)<br><br>
+    Library Folders: <br>
+    @foreach (var libraryFolder in ConfigurationService.EnvironmentConfig.SteamConfig.LibraryFolders)
+    {
+        @FolderLink(libraryFolder) <br>
+    }
+</div>
+<div class="box has-border is-shadowless">
+    <p class="title is-5">Ubisoft Connect</p>
+    Installed: @ConfigurationService.EnvironmentConfig.UplayConfig.IsInstalled<br>
+    Path: @FolderLink(ConfigurationService.EnvironmentConfig.UplayConfig.InstallPath)
+</div>
+
+@code {
+    private RenderFragment<string> FolderLink => (folderPath) => @<a @onclick="() => AppService.OpenFolder(folderPath)" @onclick:preventDefault>@folderPath</a>;
+}

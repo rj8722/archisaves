@@ -1,5 +1,6 @@
 ﻿@page "/games"
 @using ArchiSaves.Core.Games
+@using ArchiSaves.Core.Models
 @inject AppService AppService
 
 <div class="columns">
@@ -13,37 +14,58 @@
                     </span>
                 </p>
             </div>
-            @foreach (var save in FilteredTitles)
+            @foreach (var item in FilteredItems)
             {
-                <a class="panel-block @(selectedGame == save.GameId ? "is-active has-background" : "")" @onclick="() => selectedGame = save.GameId">
-                    @save.GameId
+                <a class="panel-block @(selectedGame == item ? "is-active has-background" : "")" @onclick="() => SelectGame(item)">
+                    @item.Game.Name
                 </a>
             }
         </nav>
     </div>
     <div class="column">
-        <h1 class="title">@selectedGame</h1>
-        @foreach (var block in Enumerable.Range(0, 20))
+        @if (selectedGame != null)
         {
-            <div class="box has-border is-shadowless">
-                <p class="title is-5">@block</p>
-            </div>
+            <h1 class="title">@selectedGame.Game.Name</h1>
+            @foreach (var archive in selectedGameStoredArchives)
+            {
+                <div class="box has-border is-shadowless">
+                    <p class="title is-5">Slot: @archive.Slot</p>
+                    Archive Type: @archive.Format<br>
+                    Last Updated: @archive.LastUpdated
+                </div>
+            }
         }
     </div>
 </div>
 
 
 @code {
-    private SaveId[] Saves = [];
+    private GameListItem[] Items = [];
 
-    private IEnumerable<SaveId> FilteredTitles => string.IsNullOrWhiteSpace(searchTerm) ? Saves : Saves.Where(t => t.GameId.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase));
+    private IEnumerable<GameListItem> FilteredItems => string.IsNullOrWhiteSpace(searchTerm) ? Items : Items.Where(t => t.Game.Name.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase));
 
     private string searchTerm = string.Empty;
 
-    private string selectedGame = string.Empty;
+    private GameListItem? selectedGame = null;
+
+    private StoredArchiveModel[] selectedGameStoredArchives = [];
 
     protected override async Task OnInitializedAsync()
     {
-        Saves = await AppService.ConfigurationService.UserConfig!.Storage.GetList();
+        Items = (await AppService.ConfigurationService.UserConfig!.Storage.GetList()).Select(s => new GameListItem(s, AppService.GetImplementedGame(s.GameId, s.OperatingSystem))).ToArray();
+    }
+
+    private async Task SelectGame(GameListItem item)
+    {
+        selectedGameStoredArchives = [];
+        selectedGame = item;
+
+        selectedGameStoredArchives = await AppService.ConfigurationService.UserConfig!.Storage.GetStoredArchives(item.SaveId);
+    }
+
+    private class GameListItem(SaveId saveId, ImplementedGame game)
+    {
+        public SaveId SaveId => saveId;
+        public ImplementedGame Game => game;
     }
 }
