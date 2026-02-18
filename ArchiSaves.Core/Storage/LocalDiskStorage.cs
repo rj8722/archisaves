@@ -52,6 +52,25 @@ public class LocalDiskStorage : IStorage
         return Task.CompletedTask;
     }
 
+    public Task Delete(SaveId saveId, int? slot)
+    {
+        var saveFolderPath = new DirectoryInfo(Path.Combine(backupFolder, saveId.ToString()));
+
+        if (slot.HasValue)
+        {
+            foreach (var file in saveFolderPath.EnumerateFiles($"Slot{slot.Value:000}.*"))
+                file.Delete();
+        }
+        else
+        {
+            saveFolderPath.Delete(true);
+        }
+
+        ResetCache();
+
+        return Task.CompletedTask;
+    }
+
     public Task<SaveId[]> GetList() => Task.FromResult(listCache.Value);
 
     public Task<StoredArchiveModel[]> GetStoredArchives(SaveId saveId) =>
@@ -60,6 +79,13 @@ public class LocalDiskStorage : IStorage
             .Where(f => !f.Name.EndsWith(".json", StringComparison.InvariantCultureIgnoreCase))
             .Select(StoredArchiveModel.ParseFileInfo)
             .ToArray());
+
+    public Task<ArchiveMetadataSchema> GetStoredArchiveMetadata(SaveId saveId, int slot)
+    {
+        var metadataFile = new DirectoryInfo(Path.Combine(backupFolder, saveId.ToString())).EnumerateFiles($"Slot{slot:000}.*.json").FirstOrDefault() ?? throw new ArgumentException($"No metadata found for slot {slot}.");
+
+        return Task.FromResult(JsonSerializer.Deserialize<ArchiveMetadataSchema>(File.ReadAllText(metadataFile.FullName))!);
+    }
 
     private void ResetCache()
     {

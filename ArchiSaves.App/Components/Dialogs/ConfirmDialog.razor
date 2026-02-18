@@ -1,0 +1,31 @@
+﻿@using ArchiSaves.App.Dialogs
+@inherits BaseDialog<bool>
+
+<div class="modal-card">
+    <header class="modal-card-head has-border-bottom">
+        <p class="modal-card-title">@Title</p>
+        <button class="delete" aria-label="close" @onclick="() => Confirm(false)"></button>
+    </header>
+    <section class="modal-card-body">
+        <p>@Message</p>
+    </section>
+    <footer class="modal-card-foot is-justify-content-end has-border-top">
+        <div class="buttons">
+            <button class="button" @onclick="() => Confirm(true)">OK</button>
+            <button class="button" @onclick="() => Confirm(false)">Cancel</button>
+        </div>
+    </footer>
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Message { get; set; } = string.Empty;
+
+    public void Confirm(bool value)
+    {
+        Result.SetResult(value);
+    }
+}

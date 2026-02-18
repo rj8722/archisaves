@@ -7,6 +7,9 @@ namespace ArchiSaves.Core.HashValues;
 [JsonDerivedType(typeof(SHA1HashValue), "SHA1")]
 public abstract class HashValue
 {
+    [JsonIgnore]
+    public abstract string AlgorithmName { get; }
+
     public string Value { get; init; }
 
     protected HashValue(string value) => Value = value;

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using ArchiSaves.App.Components.Dialogs;
+using Microsoft.AspNetCore.Components;
 
 namespace ArchiSaves.App.Dialogs;
 
@@ -13,6 +14,12 @@ public class DialogService
     public DialogService()
     {
     }
+
+    public Task<bool> Confirm(string title, string message) => ShowAsync<ConfirmDialog, bool>(new ()
+        {
+            { p => p.Title, title },
+            { p => p.Message, message }
+        });
 
     public async Task ShowAsync<TClass>(DialogParameters<TClass>? parameters = default) where TClass : BaseDialogVoid
     {

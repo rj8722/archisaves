@@ -1,0 +1,101 @@
+﻿@using ArchiSaves.App.Dialogs
+@using ArchiSaves.Core.Games
+@using ArchiSaves.Core.Models.ArchiveMetadata
+@inherits BaseDialogVoid
+@inject ConfigurationService ConfigurationService
+
+<div class="modal-card" style="width: 1200px">
+    <header class="modal-card-head has-border-bottom">
+        <p class="modal-card-title">Compare</p>
+        <button class="delete" @onclick="Close"></button>
+    </header>
+    <section class="modal-card-body">
+        <div class="grid">
+            <div class="cell">
+                <div class="box" style="min-height: 600px;">
+                    <p class="title is-4">Backup</p>
+                    @if (BackupDetails == null)
+                    {
+                        <div>
+                            <div class="has-text-centered is-size-1"><span class="loader is-inline-block"></span></div>
+                            <p class="title is-6 has-text-centered">Loading</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="block"><strong>@BackupDetails.HashValue.AlgorithmName</strong>: @BackupDetails.HashValue</p>
+                        <table class="table is-fullwidth">
+                            <tr>
+                                <th>File</th>
+                                <th>Last Modified</th>
+                                <th>Size</th>
+                            </tr>
+                            @foreach (var file in BackupDetails.Files)
+                            {
+                                <tr>
+                                    <td>@file.Path</td>
+                                    <td>@file.LastModified</td>
+                                    <td>@file.Size</td>
+                                </tr>
+                            }
+                        </table>
+                    }
+                </div>
+            </div>
+            <div class="cell">
+                <div class="box" style="min-height: 600px;">
+                    <p class="title is-4">Current</p>
+                    @if (CurrentDetails == null)
+                    {
+                        <div>
+                            <div class="has-text-centered is-size-1"><span class="loader is-inline-block"></span></div>
+                            <p class="title is-6 has-text-centered">Loading</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="block"><strong>@CurrentDetails.HashValue.AlgorithmName</strong>: @CurrentDetails.HashValue</p>
+                        <table class="table is-fullwidth">
+                            <tr>
+                                <th>File</th>
+                                <th>Last Modified</th>
+                                <th>Size</th>
+                            </tr>
+                            @foreach (var file in CurrentDetails.Files)
+                            {
+                                <tr>
+                                    <td>@file.Path</td>
+                                    <td>@file.LastModified</td>
+                                    <td>@file.Size</td>
+                                </tr>
+                            }
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer class="modal-card-foot is-justify-content-end has-border-top">
+        <button class="button" @onclick="Close">Close</button>
+    </footer>
+</div>
+
+@code {
+    [Parameter]
+    public SaveId? SaveId { get; set; }
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    public ArchiveMetadataSchema? BackupDetails { get; set; }
+
+    public ArchiveMetadataSchema? CurrentDetails { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (SaveId != null && Slot > 0)
+        {
+            BackupDetails = await ConfigurationService.UserConfig!.Storage.GetStoredArchiveMetadata(SaveId, Slot);
+        }
+    }
+}

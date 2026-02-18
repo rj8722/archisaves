@@ -1,7 +1,10 @@
 ﻿@page "/games"
+@using ArchiSaves.App.Components.Dialogs
+@using ArchiSaves.App.Dialogs
 @using ArchiSaves.Core.Games
 @using ArchiSaves.Core.Models
 @inject AppService AppService
+@inject DialogService DialogService
 
 <div class="columns">
     <div class="column is-one-quarter scrollable-column p-0">
@@ -25,10 +28,19 @@
     <div class="column">
         @if (selectedGame != null)
         {
+            <div class="buttons is-pulled-right">
+                <button class="button">Backup</button>
+                <button class="button" @onclick="() => DeleteGame(selectedGame.SaveId)">Delete</button>
+            </div>
             <h1 class="title">@selectedGame.Game.Name</h1>
             @foreach (var archive in selectedGameStoredArchives)
             {
                 <div class="box has-border is-shadowless">
+                    <div class="buttons has-addons is-pulled-right">
+                        <button class="button">Restore</button>
+                        <button class="button" @onclick="() => ShowComparisonDialog(selectedGame.SaveId, archive.Slot)">Compare</button>
+                        <button class="button" @onclick="() => DeleteSlot(selectedGame.SaveId, archive.Slot)">Delete</button>
+                    </div>
                     <p class="title is-5">Slot: @archive.Slot</p>
                     Archive Type: @archive.Format<br>
                     Last Updated: @archive.LastUpdated
@@ -67,5 +79,30 @@
     {
         public SaveId SaveId => saveId;
         public ImplementedGame Game => game;
+    }
+
+    private async Task ShowComparisonDialog(SaveId saveId, int slot)
+    {
+        await DialogService.ShowAsync<SaveCompareDialog>(new ()
+        {
+            { p => p.SaveId, saveId },
+            { p => p.Slot, slot }
+        });
+    }
+
+    private async Task DeleteGame(SaveId saveId)
+    {
+        if (await DialogService.Confirm("Delete", "Are you sure you want to delete all save backups for the selected game?"))
+        {
+            await AppService.ConfigurationService.UserConfig!.Storage.Delete(saveId, null);
+        }
+    }
+
+    private async Task DeleteSlot(SaveId saveId, int slot)
+    {
+        if (await DialogService.Confirm("Delete", $"Are you sure you want to delete the save backup from slot {slot}?"))
+        {
+            await AppService.ConfigurationService.UserConfig!.Storage.Delete(saveId, slot);
+        }
     }
 }

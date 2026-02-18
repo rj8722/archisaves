@@ -9,7 +9,7 @@ using System.Collections.Concurrent;
 
 namespace ArchiSaves.App;
 
-public class AppService(ConfigurationService configurationService, TaskProcessor taskProcessor)
+public class AppService(ConfigurationService configurationService, TaskProcessor taskProcessor, IOSFunctions osFunctions)
 {
     private string currentTheme = "light";
 
@@ -29,12 +29,7 @@ public class AppService(ConfigurationService configurationService, TaskProcessor
 
     public void OpenFolder(string folderPath)
     {
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-        {
-            FileName = folderPath,
-            UseShellExecute = true,
-            Verb = "open"
-        });
+        osFunctions.OpenFolder(folderPath);
     }
 
     public void OpenSaveFolder(ImplementedGame game, string version)

@@ -56,7 +56,7 @@ public abstract class BaseSaveHandler
             throw new Exception("Save folder doesn't exist.");
     }
 
-    protected string SaveSyncAppData => environmentConfig.AppDataFolder;
+    protected string ArchiSavesAppData => environmentConfig.AppDataFolder;
 
     // Folder Locations
     protected string UserDocuments => environmentConfig.UserDocuments;
