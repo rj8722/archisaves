@@ -16,23 +16,28 @@ public abstract class HashValue
 
     public override bool Equals(object? obj)
     {
-#pragma warning disable CS0253 // Possible unintended reference comparison; right hand side needs cast
-        if (this == obj)
-#pragma warning restore CS0253 // Possible unintended reference comparison; right hand side needs cast
+        if (ReferenceEquals(this, obj))
             return true;
 
-        if (obj == null || obj.GetType() != GetType())
+        if (obj is not HashValue other || obj.GetType() != GetType())
             return false;
 
-        return Value.Equals((obj as HashValue).Value);
+        return Value.Equals(other.Value);
     }
 
     public override int GetHashCode() => Value.GetHashCode();
 
     public override string ToString() => Value;
 
-    public static bool operator ==(HashValue left, HashValue right) => left.Equals(right);
-    public static bool operator !=(HashValue left, HashValue right) => !left.Equals(right);
+    public static bool operator ==(HashValue? left, HashValue? right)
+    {
+        if (left is null)
+            return right is null;
+
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(HashValue? left, HashValue? right) => !(left == right);
 
     public static HashValue Create(HashAlgorithm algorithm) => algorithm switch
     {
