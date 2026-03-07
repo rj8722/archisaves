@@ -4,16 +4,18 @@ namespace ArchiSaves.Core;
 
 public class TaskProcessor
 {
-    private readonly AsyncQueue<IWorkerTask> tasksQueue;
+    private readonly AsyncQueue<WorkerTask> tasksQueue;
 
     private readonly CancellationTokenSource tokenSource;
     private readonly CancellationToken token;
 
     private Task? loop;
 
+    public event EventHandler<TaskAddedEventArgs>? OnTaskAdded;
+
     public TaskProcessor()
     {
-        tasksQueue = new AsyncQueue<IWorkerTask>();
+        tasksQueue = new AsyncQueue<WorkerTask>();
 
         tokenSource = new CancellationTokenSource();
         token = tokenSource.Token;
@@ -35,8 +37,9 @@ public class TaskProcessor
             Task.WaitAll(loop);
     }
 
-    public void Add(IWorkerTask task)
+    public void Add(WorkerTask task)
     {
+        OnTaskAdded?.Invoke(this, new TaskAddedEventArgs(task));
         tasksQueue.Enqueue(task);
     }
 
@@ -48,7 +51,12 @@ public class TaskProcessor
 
             if (token.IsCancellationRequested) break;
 
-            await nextTask.RunAsync(token);
+            await nextTask!.RunAsync(token);
         }
+    }
+
+    public class TaskAddedEventArgs(WorkerTask task) : EventArgs
+    {
+        public WorkerTask Task => task;
     }
 }

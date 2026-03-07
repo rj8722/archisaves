@@ -8,6 +8,7 @@ namespace ArchiSaves.App;
 class Program
 {
     static PhotinoWindow? mainWindow;
+    static Task? cleanUpTask;
 
     [STAThread]
     static void Main(string[] args)
@@ -33,11 +34,18 @@ class Program
             })
             .RegisterWindowClosingHandler((sender, evtArgs) =>
             {
-                var taskProcessor = app.Services.GetRequiredService<TaskProcessor>();
-                taskProcessor.Stop();
-                taskProcessor.Wait();
+                if (cleanUpTask == null)
+                {
+                    cleanUpTask = Task.Run(() =>
+                    {
+                        var taskProcessor = app.Services.GetRequiredService<TaskProcessor>();
+                        taskProcessor.Stop();
+                        taskProcessor.Wait();
+                    });
+                    cleanUpTask.ContinueWith(t => mainWindow!.Close());
+                }
 
-                return false;
+                return !cleanUpTask.IsCompleted;
             });
 
         AppDomain.CurrentDomain.UnhandledException += (sender, error) =>

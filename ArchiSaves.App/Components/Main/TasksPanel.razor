@@ -1,17 +1,135 @@
-﻿@if (opened)
+﻿@using ArchiSaves.Core
+@using ArchiSaves.Core.Tasks
+@inject TaskProcessor TaskProcessor
+
+@if (opened)
 {
-    <div class="tasks-container">
-        <h3>TasksPanel</h3>
+    <div class="card mb-0 tasks-container">
+        <header class="card-header">
+            <div class="card-header-title">
+                <span class="icon mr-2"><i class="fas fa-tasks"></i></span>
+                <span class="is-flex-grow-1">Tasks</span>
+                <button class="delete" @onclick="() => opened = false"></button>
+            </div>
+        </header>
+        <div class="card-content px-4">
+
+            <div class="mb-5">
+                <p class="heading has-text-weight-bold is-size-6 mb-2">Active Task</p>
+                <div class="notification is-link is-light mb-0 p-2">
+                    <div class="level is-mobile">
+                        <div class="level-left">
+                            @if (Tasks.FirstOrDefault(t => t.State == WorkerTaskState.Running) is {} activeTask)
+                            {
+                                <div class="level-item">
+                                    <span class="icon ml-1"><i class="fas fa-sync fa-spin"></i></span>
+                                </div>
+                                <div class="level-item">
+                                    <div>
+                                        <p class="has-text-weight-semibold">@activeTask.Name</p>
+                                        <p>@activeTask.Status</p>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <i class="is-size-7">Idle</i>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <p class="menu-label">
+                    Queued (@Tasks.Where(t => t.State == WorkerTaskState.Queued).Count())
+                </p>
+                <ul class="menu-list">
+                    @foreach (var task in Tasks.Where(t => t.State == WorkerTaskState.Queued))
+                    {
+                        <li>
+                            <div class="is-flex is-justify-content-space-between is-align-items-center py-1">
+                                <span class="is-flex is-align-items-center">
+                                    <span class="icon is-small mr-2"><i class="far fa-clock"></i></span>
+                                    @task.Name
+                                </span>
+                                <button class="delete has-background-danger-light"
+                                        title="Cancel Task"
+                                        @onclick="() => CancelTask(task)">
+                                </button>
+                            </div>
+                        </li>
+                    }
+                </ul>
+
+                <p class="menu-label has-text-grey">
+                    Completed / Cancelled
+                </p>
+                <ul class="menu-list">
+                    @foreach (var task in Tasks.Where(t => t.IsFinished))
+                    {
+                        <li>
+                            <div class="is-flex is-align-items-center py-1">
+                                <span class="icon is-small mr-2">
+                                    <i class="fas @(task.State == WorkerTaskState.Cancelled ? "fa-ban has-text-danger" : "fa-check-circle has-text-success")"></i>
+                                </span>
+                                <span>
+                                    @task.Name
+                                </span>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
     </div>
 }
 else
 {
     <div class="tasks-container-toggle">
-        <button class="button is-primary">Tasks</button>
+        <button class="button is-primary" @onclick="() => opened = true">Tasks</button>
     </div>
 }
 
 @code {
     private bool opened = false;
 
+    public List<WorkerTask> Tasks { get; set; } = [];
+
+    protected override void OnInitialized()
+    {
+        TaskProcessor.OnTaskAdded += async (o, e) =>
+        {
+            e.Task.OnStatusUpdated += TaskOnStatusUpdated;
+
+            Tasks.Add(e.Task);
+
+            try
+            {
+                await InvokeAsync(StateHasChanged);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception caught while invoking StateHasChanged: {ex.Message} ({ex.GetType()})");
+            }
+        };
+
+        base.OnInitialized();
+    }
+
+    private async void TaskOnStatusUpdated(object? sender, EventArgs args)
+    {
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Exception caught while invoking StateHasChanged: {ex.Message} ({ex.GetType()})");
+        }
+    }
+
+    private void CancelTask(WorkerTask task)
+    {
+    }
 }

@@ -48,4 +48,9 @@ public class AppService(ConfigurationService configurationService, TaskProcessor
 
         await JS.InvokeVoidAsync("setTheme", currentTheme);
     }
+
+    public void CreateTestTask()
+    {
+        TaskProcessor.Add(new TestTask());
+    }
 }

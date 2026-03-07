@@ -2,12 +2,14 @@
 @using ArchiSaves.App.Components.Dialogs
 @using ArchiSaves.App.Dialogs
 @using ArchiSaves.Core.Games
+@inject AppService AppService
 @inject DialogService DialogService
 
 <PageTitle>Start</PageTitle>
 
 <div class="container">
-    <button class="button is-large" @onclick="AddNewGameBackup">Add New Game Backup</button>
+    <button class="button is-large" @onclick="AddNewGameBackup">Add New Game Backup</button><br>
+    <button class="button is-large" @onclick="() => AppService.CreateTestTask()">Create Test Task</button>
 </div>
 
 @code {

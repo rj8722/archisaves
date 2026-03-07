@@ -1,12 +1,10 @@
 ﻿.tasks-container {
-    background-color: #ffffff;
-    border: 1px solid #000000;
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
-    width: 200px;
-    z-index: 1000;
+    width: 25vw;
+    z-index: 35;
 }
 
 .tasks-container-toggle {
