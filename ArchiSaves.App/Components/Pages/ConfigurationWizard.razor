@@ -1,4 +1,6 @@
 ﻿@layout WizardLayout
+@page "/wizard"
+@using ArchiSaves.App.Components.PagesComponents.ConfigurationWizard
 
 <section class="hero is-fullheight">
 
@@ -7,23 +9,26 @@
     </div>
 
     <div class="hero-body">
+        @StepContent(CurrentStep)
     </div>
 
     <div class="hero-foot">
         <nav class="level m-0 p-4 has-border-top">
             <div class="level-left">
                 <div class="level-item">
-                    <span class="tag is-rounded is-primary p-0 m-2" style="width: 18px; height: 18px;"></span>
-                    <span class="tag is-rounded is-light p-0 m-2" style="width: 18px; height: 18px;"></span>
-                    <span class="tag is-rounded is-light p-0 m-2" style="width: 18px; height: 18px;"></span>
+                    @foreach (var step in Enum.GetValues<ConfigWizardStep>())
+                    {
+                        var activeClass = step == CurrentStep ? "is-primary" : "is-light";
+                        <span class="tag is-rounded @activeClass p-0 m-2" style="width: 18px; height: 18px;"></span>
+                    }
                 </div>
             </div>
             <div class="level-right">
                 <div class="level-item">
-                    <button class="button">Back</button>
+                    <button class="button" @onclick="@(() => CurrentStep--)" @onclick:preventDefault>Back</button>
                 </div>
                 <div class="level-item">
-                    <button class="button is-primary">Next</button>
+                    <button class="button is-primary" @onclick="@(() => CurrentStep++)" @onclick:preventDefault>@(CurrentStep == ConfigWizardStep.Review ? "Finish" : "Next")</button>
                 </div>
             </div>
         </nav>
@@ -31,5 +36,22 @@
 </section>
 
 @code {
+    private enum ConfigWizardStep
+    {
+        Intro,
+        Storage,
+        LinkedAccounts,
+        Review
+    }
 
+    private ConfigWizardStep CurrentStep = ConfigWizardStep.Intro;
+
+    private RenderFragment StepContent(ConfigWizardStep step) => step switch
+    {
+        ConfigWizardStep.Intro => @<IntroStep />,
+        ConfigWizardStep.Storage => @<StorageStep />,
+        ConfigWizardStep.LinkedAccounts => @<LinkedAccountsStep />,
+        ConfigWizardStep.Review => @<ReviewStep />,
+        _ => @<p>Error, step not defined.</p>
+    };
 }

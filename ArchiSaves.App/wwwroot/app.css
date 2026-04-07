@@ -50,3 +50,7 @@ nav {
 .games-sidebar .panel-block:last-child {
     border-radius: 0 !important;
 }
+
+body.has-navbar-fixed-top.wizard-override {
+    padding-top: 0;
+}

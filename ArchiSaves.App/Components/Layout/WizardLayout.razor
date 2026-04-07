@@ -1,3 +1,20 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject IJSRuntime JSRuntime
 
 @Body
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("document.body.classList.add", "wizard-override");
+        }
+    }
+
+    public void Dispose()
+    {
+        _ = JSRuntime.InvokeVoidAsync("document.body.classList.remove", "wizard-override");
+    }
+}
