@@ -28,7 +28,7 @@
     </section>
     <footer class="modal-card-foot has-border-top">
         <div class="buttons">
-            <button class="button is-success" disabled="@IsNotSelected" @onclick="() => AppService.CreateBackup(selectedGame!, selectedGame!.Versions.First(), 1)">Add</button>
+            <button class="button is-success" disabled="@IsNotSelected" @onclick="@(() => AppService.CreateBackup(selectedGame!, selectedGame!.Versions.First(), 1, ".zip.lz", "SHA1"))">Add</button>
             <button class="button" @onclick="Close">Cancel</button>
         </div>
     </footer>

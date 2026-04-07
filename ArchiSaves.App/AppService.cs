@@ -1,6 +1,4 @@
 ﻿using ArchiSaves.Core;
-using ArchiSaves.Core.Compression;
-using ArchiSaves.Core.Configurations;
 using ArchiSaves.Core.Games;
 using ArchiSaves.Core.Tasks;
 using ArchiSaves.Games.Windows;
@@ -9,7 +7,7 @@ using System.Collections.Concurrent;
 
 namespace ArchiSaves.App;
 
-public class AppService(ConfigurationService configurationService, TaskProcessor taskProcessor, IOSFunctions osFunctions)
+public class AppService(ConfigurationService configurationService, TaskProcessor taskProcessor, IOSFunctions osFunctions, ProviderRegistry providerRegistry)
 {
     private string currentTheme = "light";
 
@@ -23,8 +21,10 @@ public class AppService(ConfigurationService configurationService, TaskProcessor
 
     public ImplementedGame GetImplementedGame(string gameId, OS operatingSystem) => GetImplementedGames(operatingSystem).Single(g => g.Id == gameId);
 
-    public void CreateBackup(ImplementedGame game, string version, int slot)
+    public void CreateBackup(ImplementedGame game, string version, int slot, string archiveFormat, string hashAlgorithmName)
     {
+        var saveHandler = game.Instance.GetVersionInstance(version, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig!);
+        TaskProcessor.Add(new BackupTask(saveHandler, providerRegistry.CreateHashAlgorithm(hashAlgorithmName), null, providerRegistry.CreateArchive(archiveFormat, saveHandler.SaveId), ConfigurationService.UserConfig!.Storage, slot));
     }
 
     public void OpenFolder(string folderPath)

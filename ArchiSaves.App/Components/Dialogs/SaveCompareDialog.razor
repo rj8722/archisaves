@@ -1,7 +1,9 @@
 ﻿@using ArchiSaves.App.Dialogs
+@using ArchiSaves.Core.Compression
 @using ArchiSaves.Core.Games
 @using ArchiSaves.Core.Models.ArchiveMetadata
 @inherits BaseDialogVoid
+@inject AppService AppService
 @inject ConfigurationService ConfigurationService
 
 <div class="modal-card" style="width: 1200px">
@@ -23,7 +25,6 @@
                     }
                     else
                     {
-                        <p class="block"><strong>@BackupDetails.HashValue.AlgorithmName</strong>: @BackupDetails.HashValue</p>
                         <table class="table is-fullwidth">
                             <tr>
                                 <th>File</th>
@@ -54,7 +55,6 @@
                     }
                     else
                     {
-                        <p class="block"><strong>@CurrentDetails.HashValue.AlgorithmName</strong>: @CurrentDetails.HashValue</p>
                         <table class="table is-fullwidth">
                             <tr>
                                 <th>File</th>
@@ -96,6 +96,18 @@
         if (SaveId != null && Slot > 0)
         {
             BackupDetails = await ConfigurationService.UserConfig!.Storage.GetStoredArchiveMetadata(SaveId, Slot);
+
+            var dryRun = new DryRunWriter();
+            var saveHandler = AppService.GetImplementedGame(SaveId.GameId, SaveId.OperatingSystem);
+
+            var versionSaveHandler = saveHandler.Instance.GetVersionInstance(SaveId.VersionId, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig);
+
+            versionSaveHandler.Backup(dryRun);
+
+            CurrentDetails = new ArchiveMetadataSchema
+            {
+                Files = dryRun.GetArchiveDetails()
+            };
         }
     }
 }

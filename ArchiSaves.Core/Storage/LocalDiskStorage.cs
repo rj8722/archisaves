@@ -29,8 +29,10 @@ public class LocalDiskStorage : IStorage
         throw new NotImplementedException();
     }
 
-    public Task Store(IArchive archive, int slot, HashValue hashValue)
+    public async Task Store(IArchive archive, int slot, HashValue hashValue)
     {
+        await Delete(archive.SaveId, slot);
+
         var saveFolderPath = Directory.CreateDirectory(Path.Combine(backupFolder, archive.SaveId.ToString()));
 
         var filePath = Path.Combine(saveFolderPath.FullName, archive.GetFinalArchiveName(slot));
@@ -48,8 +50,6 @@ public class LocalDiskStorage : IStorage
         File.WriteAllText(metadataFilePath, JsonSerializer.Serialize(archiveMetadata, jsonOptions));
 
         ResetCache();
-
-        return Task.CompletedTask;
     }
 
     public Task Delete(SaveId saveId, int? slot)
