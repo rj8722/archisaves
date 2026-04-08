@@ -1,0 +1,12 @@
+﻿.wizard.hero.is-fullheight {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.wizard .hero-body {
+    flex: 1 1 0;
+    align-items: start;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+}

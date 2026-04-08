@@ -54,3 +54,7 @@ nav {
 body.has-navbar-fixed-top.wizard-override {
     padding-top: 0;
 }
+
+html.wizard-override {
+    overflow: hidden;
+}

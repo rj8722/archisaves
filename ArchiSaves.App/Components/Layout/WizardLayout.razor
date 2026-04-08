@@ -9,12 +9,14 @@
     {
         if (firstRender)
         {
+            await JSRuntime.InvokeVoidAsync("document.documentElement.classList.add", "wizard-override");
             await JSRuntime.InvokeVoidAsync("document.body.classList.add", "wizard-override");
         }
     }
 
     public void Dispose()
     {
+        _ = JSRuntime.InvokeVoidAsync("document.documentElement.classList.remove", "wizard-override");
         _ = JSRuntime.InvokeVoidAsync("document.body.classList.remove", "wizard-override");
     }
 }

@@ -2,14 +2,16 @@
 @page "/wizard"
 @using ArchiSaves.App.Components.PagesComponents.ConfigurationWizard
 
-<section class="hero is-fullheight">
+<section class="hero is-fullheight wizard">
 
     <div class="hero-head">
         <h1 class="title p-4 has-border-bottom">Configuration Setup</h1>
     </div>
 
     <div class="hero-body">
-        @StepContent(CurrentStep)
+        <div class="container">
+            @StepContent(CurrentStep)
+        </div>
     </div>
 
     <div class="hero-foot">
