@@ -47,7 +47,7 @@ public class BackupTask : WorkerTask
         }},
 
         new() { Name = "Saving Backup", Action = async () => {
-            await storage.Store(archive, slot, createdBackupHash);
+            await storage.Store(archive, slot, createdBackupHash!);
         }}
     ];
 }

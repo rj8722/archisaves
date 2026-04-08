@@ -7,9 +7,9 @@ public abstract class StandardFolderSaveHandler : BaseSaveHandler
 {
     protected abstract string GetSavePath();
 
-    protected virtual string RegexFilter => null;
+    protected virtual string? RegexFilter => null;
 
-    protected virtual string[] ExtensionsFilter => null;
+    protected virtual string[]? ExtensionsFilter => null;
 
     protected virtual bool TopLevelOnly => false;
 

@@ -4,6 +4,6 @@ namespace ArchiSaves.Core.Models.ArchiveMetadata;
 
 public class ArchiveMetadataSchema
 {
-    public HashValue HashValue { get; set; }
-    public ArchiveFileInformationSchema[] Files { get; set; }
+    public required HashValue HashValue { get; set; }
+    public required ArchiveFileInformationSchema[] Files { get; set; }
 }

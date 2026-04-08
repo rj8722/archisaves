@@ -21,7 +21,7 @@ public class VDFDocument
 
     private int ParseSubKey(string keyContents, int position, int length, Dictionary<string, object> keyCollection)
     {
-        string keyName = null;
+        string? keyName = null;
         int mark = -1;
         int charactersRead = 0;
 
@@ -36,7 +36,7 @@ public class VDFDocument
                 charactersRead += parsed;
                 position += parsed + 1;
 
-                keyCollection[keyName] = subKey;
+                keyCollection[keyName!] = subKey;
                 keyName = null;
                 continue;
             }

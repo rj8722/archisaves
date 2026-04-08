@@ -32,7 +32,7 @@ public class MemoryZipReader(Stream inputStream) : IArchiveReader, IDisposable
             }
             else
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(entryFullPath));
+                Directory.CreateDirectory(Path.GetDirectoryName(entryFullPath)!);
                 entry.ExtractToFile(entryFullPath, overwrite: true);
             }
         }

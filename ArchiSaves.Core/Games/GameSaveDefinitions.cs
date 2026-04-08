@@ -10,7 +10,7 @@ public abstract class GameSaveDefinitions
     public BaseSaveHandler GetVersionInstance(string version, EnvironmentConfig environmentConfig, DeviceConfig deviceConfig, UserConfig userConfig)
     {
         var versionClassType = GetType().GetNestedType(version, BindingFlags.NonPublic);
-        var instance = (BaseSaveHandler)Activator.CreateInstance(versionClassType);
+        var instance = (BaseSaveHandler)Activator.CreateInstance(versionClassType!)!;
         instance.Initialize(environmentConfig, deviceConfig, userConfig);
         return instance;
     }
@@ -28,5 +28,5 @@ public class ImplementedGame(Type gameSaveDefinitionType)
     public readonly OS OperatingSystem = gameSaveDefinitionType.GetCustomAttribute<SaveHandlerAttribute>()?.OperatingSystem ?? OS.Unknown;
     public readonly string[] Versions = [.. gameSaveDefinitionType.GetNestedTypes(BindingFlags.NonPublic).Select(t => t.Name)];
 
-    public GameSaveDefinitions Instance => (GameSaveDefinitions)Activator.CreateInstance(gameSaveDefinitionType);
+    public GameSaveDefinitions Instance => (GameSaveDefinitions)Activator.CreateInstance(gameSaveDefinitionType)!;
 }

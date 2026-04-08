@@ -14,9 +14,9 @@ public class EnvironmentConfig
 
     public SteamConfig SteamConfig { get; }
     public UplayConfig UplayConfig { get; }
-    public IGogConfig GogConfig { get; }
+    public IGogConfig? GogConfig { get; }
 
-    public EnvironmentConfig(IEnvironmentPathsResolver environmentPathsResolver, SteamConfig steamConfig, UplayConfig uplayConfig, IGogConfig gogConfig)
+    public EnvironmentConfig(IEnvironmentPathsResolver environmentPathsResolver, SteamConfig steamConfig, UplayConfig uplayConfig, IGogConfig? gogConfig)
     {
         UserProfile = environmentPathsResolver.GetPath(EnvironmentPath.UserHome);
         UserDocuments = environmentPathsResolver.GetPath(EnvironmentPath.UserDocuments);

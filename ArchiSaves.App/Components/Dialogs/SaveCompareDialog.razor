@@ -1,6 +1,7 @@
 ﻿@using ArchiSaves.App.Dialogs
 @using ArchiSaves.Core.Compression
 @using ArchiSaves.Core.Games
+@using ArchiSaves.Core.HashValues
 @using ArchiSaves.Core.Models.ArchiveMetadata
 @inherits BaseDialogVoid
 @inject AppService AppService
@@ -106,6 +107,7 @@
 
             CurrentDetails = new ArchiveMetadataSchema
             {
+                HashValue = HashValue.Empty,
                 Files = dryRun.GetArchiveDetails()
             };
         }

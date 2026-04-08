@@ -1,14 +1,15 @@
 ﻿using ArchiSaves.Core.Compression;
 using ArchiSaves.Core.Configurations;
 using ArchiSaves.Core.Games.SaveDetails;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ArchiSaves.Core.Games;
 
 public abstract class BaseSaveHandler
 {
-    private EnvironmentConfig? environmentConfig;
-    private DeviceConfig? deviceConfig;
-    private UserConfig? userConfig;
+    private EnvironmentConfig environmentConfig = default!;
+    private DeviceConfig deviceConfig = default!;
+    private UserConfig userConfig = default!;
 
     public void Initialize(EnvironmentConfig environmentConfig, DeviceConfig deviceConfig, UserConfig userConfig)
     {
@@ -69,17 +70,16 @@ public abstract class BaseSaveHandler
 
     protected string UserHome => environmentConfig.UserProfile;
 
-    protected string SteamCloudFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamCloudFolder(userConfig.SteamAccount.Id, steamAppId);
+    protected string SteamCloudFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamCloudFolder(userConfig.SteamAccount!.Id, steamAppId);
 
-    protected string SteamLocalFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamUserdataLocalFolder(userConfig.SteamAccount.Id, steamAppId);
+    protected string SteamLocalFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamUserdataLocalFolder(userConfig.SteamAccount!.Id, steamAppId);
 
     protected string SteamGameInstallationFolder(string steamAppId) => environmentConfig.SteamConfig.GetInstallDirectoryFor(steamAppId);
 
-    protected string GogGameInstallationFolder(string gogAppId) => environmentConfig.GogConfig.GetInstallDirectoryFor(gogAppId);
+    protected string GogGameInstallationFolder(string gogAppId) => environmentConfig.GogConfig?.GetInstallDirectoryFor(gogAppId) ?? string.Empty;
 
-    protected string UplaySaveFolder(string uplayAppId) => environmentConfig.UplayConfig.GetUserSaveDirectory(userConfig.UplayAccount.Id, uplayAppId);
+    protected string UplaySaveFolder(string uplayAppId) => environmentConfig.UplayConfig.GetUserSaveDirectory(userConfig.UplayAccount!.Id, uplayAppId);
 
-    // Public API for usage of appConfig and userConfig for save handler implementations
     protected void EnsureLinkedAccount(Store store)
     {
         switch (store)

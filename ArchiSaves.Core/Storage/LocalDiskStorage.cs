@@ -31,9 +31,9 @@ public class LocalDiskStorage : IStorage
 
     public async Task Store(IArchive archive, int slot, HashValue hashValue)
     {
-        await Delete(archive.SaveId, slot);
-
         var saveFolderPath = Directory.CreateDirectory(Path.Combine(backupFolder, archive.SaveId.ToString()));
+
+        await Delete(archive.SaveId, slot);
 
         var filePath = Path.Combine(saveFolderPath.FullName, archive.GetFinalArchiveName(slot));
         using var fileStream = File.Create(filePath);

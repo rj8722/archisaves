@@ -22,9 +22,9 @@ public class SteamConfig(bool isInstalled, string installPath, string[] libraryF
             if (!File.Exists(gameManifestFile)) continue;
 
             var rootKey = new VDFDocument(gameManifestFile).Load();
-            var appStateKey = rootKey["AppState"] as Dictionary<string, object>;
+            var appStateKey = rootKey["AppState"] as Dictionary<string, object> ?? throw new InvalidOperationException("Error while reading AppState key.");
 
-            return Path.Combine(library, "common", appStateKey["installdir"] as string);
+            return Path.Combine(library, "common", appStateKey["installdir"] as string ?? throw new InvalidOperationException("Error while reading installdir."));
         }
 
         throw new SteamGameInstallNotFoundException("Game installation directory could not be found.");
@@ -36,16 +36,16 @@ public class SteamConfig(bool isInstalled, string installPath, string[] libraryF
         var accountsRootKey = new VDFDocument(Path.Combine(InstallPath, "config", "loginusers.vdf")).Load();
         var accounts = accountsRootKey["users"] as Dictionary<string, object>;
 
-        return accounts.Select(a =>
+        return accounts?.Select(a =>
         {
             var details = a.Value as Dictionary<string, object>;
             return new LinkedAccountSchema()
             {
                 AccountType = 1,
                 AccountId = (long.Parse(a.Key) - offset).ToString(),
-                AccountDisplayName = details["AccountName"] as string
+                AccountDisplayName = details?["AccountName"] as string ?? string.Empty
             };
-        }).ToArray();
+        }).ToArray() ?? [];
     }
 
     public static SteamConfig Empty => new(false, string.Empty, []);

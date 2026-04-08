@@ -4,15 +4,15 @@ namespace ArchiSaves.Core.Games;
 
 public abstract class SmartGameInstallSaveHandler : StandardFolderSaveHandler
 {
-    protected virtual string SteamAppId => null;
+    protected virtual string? SteamAppId => null;
 
     protected virtual string AdjustSteamGameInstallPath(string steamGameRootDirectory) => steamGameRootDirectory;
 
-    protected virtual string GogAppId => null;
+    protected virtual string? GogAppId => null;
 
     protected virtual string AdjustGogGameInstallPath(string gogGameRootDirectory) => gogGameRootDirectory;
 
-    protected string DetectInstallPath()
+    protected string? DetectInstallPath()
     {
         if (IsApplicationInstalled(Store.Steam) && SteamAppId != null)
         {

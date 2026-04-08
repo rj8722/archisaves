@@ -39,9 +39,11 @@ public class ZipArchive(SaveId saveId, string backupArchivesPath) : IArchive
         }
         bufferStream.Seek(0, SeekOrigin.Begin);
 
-        WithWriteStream(bufferStream.CopyTo);
+        using var hashReader = new CryptoStream(bufferStream, hash, CryptoStreamMode.Read);
 
-        return null;
+        WithWriteStream(hashReader.CopyTo);
+
+        return HashValue.Create(hash);
     }
 
     public void WithReadStream(Action<Stream> action)

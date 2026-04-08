@@ -41,8 +41,10 @@ public abstract class HashValue
 
     public static HashValue Create(HashAlgorithm algorithm) => algorithm switch
     {
-        MD5 md5 => new MD5HashValue(string.Join("", md5.Hash.Select(x => x.ToString("x2")))),
-        SHA1 sha1 => new SHA1HashValue(string.Join("", sha1.Hash.Select(x => x.ToString("x2")))),
+        MD5 md5 => new MD5HashValue(string.Join("", md5.Hash!.Select(x => x.ToString("x2")))),
+        SHA1 sha1 => new SHA1HashValue(string.Join("", sha1.Hash!.Select(x => x.ToString("x2")))),
         _ => throw new NotImplementedException()
     };
+
+    public static HashValue Empty => new EmptyHashValue();
 }

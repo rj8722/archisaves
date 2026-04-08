@@ -19,10 +19,10 @@ public class UplayConfigLoader : IConfigLoader<UplayConfig>
         {
             var uplayRegistryKey = HKLM32.OpenSubKey(@"Software\Ubisoft\Launcher");
 
-            if (uplayRegistryKey != null)
+            if (uplayRegistryKey != null && uplayRegistryKey.GetValue("InstallDir") is string path)
             {
                 isInstalled = true;
-                installPath = uplayRegistryKey.GetValue("InstallDir") as string;
+                installPath = path;
                 uplayRegistryKey.Close();
             }
         }
