@@ -1,0 +1,80 @@
+﻿@using ArchiSaves.Core
+@using ArchiSaves.Core.Models.UserConfig
+@implements IDisposable
+@inject IFileSelector FileSelector
+
+<EditForm EditContext="editContext">
+    <div class="field">
+        <label class="label">Path</label>
+        <div class="field has-addons">
+            <div class="control is-expanded">
+                <input class="input @(HasError(PathId) ? "is-danger" : "")" type="text" @bind="Path" />
+            </div>
+            <div class="control">
+                <button type="button" class="button is-info" @onclick="@(() => BrowseForFolder())" @onclick:preventDefault>Browse</button>
+            </div>
+        </div>
+        <ValidationMessage For="@(() => Path)" class="help is-danger" />
+    </div>
+</EditForm>
+
+@code {
+    [Parameter]
+    public required BaseStorageSchema InitialValue { get; set; }
+
+    private string Path { get; set; } = string.Empty;
+
+    private FieldIdentifier PathId;
+
+    private EditContext? editContext;
+    private ValidationMessageStore? messageStore;
+
+    public LocalDiskForm()
+    {
+        PathId = FieldIdentifier.Create(() => Path);
+    }
+
+    public LocalDiskStorageSchema? GetValue()
+    {
+        if (editContext != null && editContext.Validate())
+        {
+            return new()
+            {
+                Path = Path
+            };
+        }
+
+        return null;
+    }
+
+    public void Dispose()
+    {
+        editContext?.OnValidationRequested -= PerformValidation;
+    }
+
+    protected override void OnInitialized()
+    {
+        if (InitialValue is LocalDiskStorageSchema value)
+        {
+            Path = value.Path;
+        }
+
+        editContext = new(this);
+        messageStore = new(editContext);
+        editContext.OnValidationRequested += PerformValidation;
+    }
+
+    private void PerformValidation(object? sender, ValidationRequestedEventArgs e)
+    {
+        messageStore?.Clear();
+
+        if (string.IsNullOrWhiteSpace(Path))
+        {
+            messageStore?.Add(PathId, "Path cannot be empty.");
+        }
+    }
+
+    private bool HasError(FieldIdentifier id) => editContext?.GetValidationMessages(id).Any() ?? false;
+
+    private void BrowseForFolder() => Path = FileSelector.BrowseForFolder() ?? Path;
+}

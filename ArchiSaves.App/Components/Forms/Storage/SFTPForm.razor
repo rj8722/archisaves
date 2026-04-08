@@ -1,0 +1,114 @@
+﻿@using ArchiSaves.Core.Models.UserConfig
+@implements IDisposable
+
+<EditForm EditContext="editContext">
+    <div class="field">
+        <label class="label">Server</label>
+        <input class="input @(HasError(ServerId) ? "is-danger" : "")" type="text" @bind="Server" />
+        <ValidationMessage For="@(() => Server)" class="help is-danger" />
+    </div>
+    <div class="field">
+        <label class="label">Username</label>
+        <input class="input @(HasError(UsernameId) ? "is-danger" : "")" type="text" @bind="Username" />
+        <ValidationMessage For="@(() => Username)" class="help is-danger" />
+    </div>
+    <div class="field">
+        <label class="label">Password</label>
+        <input class="input @(HasError(PasswordId) ? "is-danger" : "")" type="password" @bind="Password" />
+        <ValidationMessage For="@(() => Password)" class="help is-danger" />
+    </div>
+    <div class="field">
+        <label class="label">Path</label>
+        <input class="input @(HasError(PathId) ? "is-danger" : "")" type="text" @bind="Path" />
+        <ValidationMessage For="@(() => Path)" class="help is-danger" />
+    </div>
+</EditForm>
+
+@code {
+    [Parameter]
+    public required BaseStorageSchema InitialValue { get; set; }
+
+    private string Server { get; set; } = string.Empty;
+    private string Username { get; set; } = string.Empty;
+    private string Password { get; set; } = string.Empty;
+    private string Path { get; set; } = string.Empty;
+
+    private FieldIdentifier ServerId;
+    private FieldIdentifier UsernameId;
+    private FieldIdentifier PasswordId;
+    private FieldIdentifier PathId;
+
+    private EditContext? editContext;
+    private ValidationMessageStore? messageStore;
+
+    public SFTPForm()
+    {
+        ServerId = FieldIdentifier.Create(() => Server);
+        UsernameId = FieldIdentifier.Create(() => Username);
+        PasswordId = FieldIdentifier.Create(() => Password);
+        PathId = FieldIdentifier.Create(() => Path);
+    }
+
+    public SFTPStorageSchema? GetValue()
+    {
+        if (editContext != null && editContext.Validate())
+        {
+            return new()
+            {
+                Server = Server,
+                Username = Username,
+                Password = Password,
+                Path = Path
+            };
+        }
+
+        return null;
+    }
+
+    public void Dispose()
+    {
+        editContext?.OnValidationRequested -= PerformValidation;
+    }
+
+    protected override void OnInitialized()
+    {
+        if (InitialValue is SFTPStorageSchema value)
+        {
+            Server = value.Server;
+            Username = value.Username;
+            Password = value.Password;
+            Path = value.Path;
+        }
+
+        editContext = new(this);
+        messageStore = new(editContext);
+        editContext.OnValidationRequested += PerformValidation;
+    }
+
+    private void PerformValidation(object? sender, ValidationRequestedEventArgs e)
+    {
+        messageStore?.Clear();
+
+        if (string.IsNullOrWhiteSpace(Server))
+        {
+            messageStore?.Add(ServerId, "Server cannot be empty.");
+        }
+
+        if (string.IsNullOrWhiteSpace(Username))
+        {
+            messageStore?.Add(UsernameId, "Username cannot be empty.");
+        }
+
+        if (string.IsNullOrWhiteSpace(Password))
+        {
+            messageStore?.Add(PasswordId, "Password cannot be empty.");
+        }
+
+        if (string.IsNullOrWhiteSpace(Path))
+        {
+            messageStore?.Add(PathId, "Path cannot be empty.");
+        }
+    }
+
+    private bool HasError(FieldIdentifier id) => editContext?.GetValidationMessages(id).Any() ?? false;
+}

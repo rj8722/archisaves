@@ -1,5 +1,53 @@
-﻿<h3>StorageForm</h3>
+﻿@using ArchiSaves.Core.Models.UserConfig
+
+<div class="container">
+    <div class="field">
+        <label class="label">Storage Type</label>
+        <div class="control">
+            <div class="select is-fullwidth">
+                <select @bind="selectedStorageType">
+                    <option value="LocalDisk">Local Disk</option>
+                    <option value="SFTP">SFTP</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    @FormContent(selectedStorageType)
+
+</div>
 
 @code {
+    [Parameter]
+    public required BaseStorageSchema InitialValue { get; set; }
 
+    private string selectedStorageType = string.Empty;
+
+    private ComponentBase? currentFormRef;
+
+    public BaseStorageSchema? GetValue() => currentFormRef switch
+    {
+        LocalDiskForm form => form.GetValue(),
+        SFTPForm form => form.GetValue(),
+        _ => throw new InvalidOperationException("No storage type selected.")
+    };
+
+    protected override void OnInitialized()
+    {
+        selectedStorageType = InitialValue switch
+        {
+            LocalDiskStorageSchema _ => "LocalDisk",
+            SFTPStorageSchema _ => "SFTP",
+            _ => string.Empty
+        };
+    }
+
+    private RenderFragment FormContent(string storageType) => storageType switch
+    {
+        "LocalDisk" => @<LocalDiskForm InitialValue="@InitialValue" @ref="currentFormRef" />,
+        "SFTP" => @<SFTPForm InitialValue="@InitialValue" @ref="currentFormRef" />,
+        _ => @<div></div>
+    };
 }
