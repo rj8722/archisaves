@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Documentation/">
+    <File Path="docs/Home.md" />
+    <File Path="docs/SaveHandlers.md" />
+    <File Path="docs/Storage.md" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="ArchiSaves.App/ArchiSaves.App.csproj" />
+  <Project Path="ArchiSaves.Core/ArchiSaves.Core.csproj" />
+  <Project Path="ArchiSaves.Games/ArchiSaves.Games.csproj" />
+</Solution>
