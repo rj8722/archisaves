@@ -7,5 +7,6 @@
   </Folder>
   <Project Path="ArchiSaves.App/ArchiSaves.App.csproj" />
   <Project Path="ArchiSaves.Core/ArchiSaves.Core.csproj" />
+  <Project Path="ArchiSaves.Games.Tests/ArchiSaves.Games.Tests.csproj" Id="910a8d1b-bdf4-40b1-b631-c2c9ad714a1c" />
   <Project Path="ArchiSaves.Games/ArchiSaves.Games.csproj" />
 </Solution>
