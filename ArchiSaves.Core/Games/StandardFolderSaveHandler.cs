@@ -15,7 +15,7 @@ public abstract class StandardFolderSaveHandler : BaseSaveHandler
 
     protected virtual bool CleanupBeforeRestore => false;
 
-    protected Func<FileInfo, bool> GetFilenameFilter()
+    protected Func<FileInfo, bool> GetFileNameFilter()
     {
         if (RegexFilter != null)
         {
@@ -36,7 +36,7 @@ public abstract class StandardFolderSaveHandler : BaseSaveHandler
 
         EnsureDirectoryExists(savePath);
 
-        ZipFolderSimple(archiveWriter, savePath, GetFilenameFilter(), TopLevelOnly);
+        ZipFolderSimple(archiveWriter, savePath, GetFileNameFilter(), TopLevelOnly);
     }
 
     public override void Restore(IArchiveReader archiveReader)
@@ -45,7 +45,7 @@ public abstract class StandardFolderSaveHandler : BaseSaveHandler
 
         if (CleanupBeforeRestore && Directory.Exists(savePath))
         {
-            Cleanup(new DirectoryInfo(savePath), GetFilenameFilter());
+            Cleanup(new DirectoryInfo(savePath), GetFileNameFilter());
         }
 
         UnzipFolderSimple(archiveReader, savePath);
