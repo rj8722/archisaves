@@ -25,14 +25,9 @@
 
     private string selectedStorageType = string.Empty;
 
-    private ComponentBase? currentFormRef;
+    private IFormValueProvider<BaseStorageSchema>? currentFormRef;
 
-    public BaseStorageSchema? GetValue() => currentFormRef switch
-    {
-        LocalDiskForm form => form.GetValue(),
-        SFTPForm form => form.GetValue(),
-        _ => throw new InvalidOperationException("No storage type selected.")
-    };
+    public BaseStorageSchema? GetValue() => currentFormRef?.GetValue() ?? throw new InvalidOperationException("No storage type selected.");
 
     protected override void OnInitialized()
     {

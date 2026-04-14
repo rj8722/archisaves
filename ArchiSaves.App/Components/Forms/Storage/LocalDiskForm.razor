@@ -1,6 +1,7 @@
 ﻿@using ArchiSaves.Core
 @using ArchiSaves.Core.Models.UserConfig
 @implements IDisposable
+@implements IFormValueProvider<LocalDiskStorageSchema>
 @inject IFileSelector FileSelector
 
 <EditForm EditContext="editContext">
