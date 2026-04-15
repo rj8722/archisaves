@@ -1,11 +1,18 @@
-﻿<h1 class="title">Application</h1>
+﻿@using ArchiSaves.App.Components.Forms.LinkedAccounts
+@using ArchiSaves.App.Components.Forms.Storage
+@inject ConfigurationService ConfigurationService
+
+<h1 class="title">Application</h1>
 <div class="box has-border is-shadowless">
-    <p class="title is-5">General</p>
+    <p class="title is-5">Storage</p>
+    <StorageForm InitialValue="ConfigurationService.CurrentUserConfigSchema!.Storage" @ref="StorageFormRef" />
+    <button class="button is-primary mt-5" @onclick="@(() => StorageFormRef!.GetValue())" @onclick:preventDefault>Apply</button>
 </div>
 <div class="box has-border is-shadowless">
     <p class="title is-5">Linked Accounts</p>
+    <LinkedAccountsForm />
 </div>
 
 @code {
-
+    private StorageForm? StorageFormRef;
 }

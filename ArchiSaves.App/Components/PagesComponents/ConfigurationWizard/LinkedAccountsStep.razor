@@ -1,5 +1,12 @@
-﻿<h3>LinkedAccountsStep</h3>
+﻿@using ArchiSaves.App.Components.Forms.LinkedAccounts
+@implements IWizardStep
+
+<h3>LinkedAccountsStep</h3>
+<LinkedAccountsForm />
 
 @code {
+    [CascadingParameter]
+    private Dictionary<string, object> modelState { get; set; } = default!;
 
+    public bool Validate() => true;
 }

@@ -1,5 +1,32 @@
-﻿<h3>StorageStep</h3>
+﻿@using ArchiSaves.App.Components.Forms.Storage
+@using ArchiSaves.Core.Models.UserConfig
+@implements IWizardStep
+
+<h3>StorageStep</h3>
+<StorageForm InitialValue="formValue" @ref="formRef" />
 
 @code {
+    [CascadingParameter]
+    private Dictionary<string, object> modelState { get; set; } = default!;
 
+    private BaseStorageSchema formValue = new();
+    private StorageForm? formRef;
+
+    protected override void OnInitialized()
+    {
+        if (modelState.TryGetValue(nameof(StorageStep), out var objValue) && objValue is BaseStorageSchema value)
+        {
+            formValue = value;
+        }
+    }
+
+    public bool Validate()
+    {
+        var value = formRef?.GetValue();
+
+        if (value is null) return false;
+
+        modelState[nameof(StorageStep)] = value;
+        return true;
+    }
 }

@@ -1,0 +1,16 @@
+﻿@using ArchiSaves.Core.Models.UserConfig
+@inject ConfigurationService ConfigurationService
+
+@foreach (var linkableAccount in linkableAccounts)
+{
+    <div>@linkableAccount.AccountDisplayName (@linkableAccount.AccountId)</div>
+}
+
+@code {
+    private LinkedAccountSchema[] linkableAccounts = [];
+
+    protected override void OnInitialized()
+    {
+        linkableAccounts = ConfigurationService.EnvironmentConfig.SteamConfig.FindLinkableAccounts();
+    }
+}

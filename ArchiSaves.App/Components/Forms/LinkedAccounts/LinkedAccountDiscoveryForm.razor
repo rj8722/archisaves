@@ -1,0 +1,30 @@
+﻿<div class="container">
+    <div class="field">
+        <label class="label">Account Type</label>
+        <div class="control">
+            <div class="select is-fullwidth">
+                <select @bind="selectedAccountType">
+                    <option value="Steam">Steam</option>
+                    <option value="Uplay">Uplay</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    @FormContent(selectedAccountType)
+</div>
+
+@code {
+    private string selectedAccountType = string.Empty;
+
+    private ComponentBase? currentFormRef;
+
+    private RenderFragment FormContent(string accountType) => accountType switch
+    {
+        "Steam" => @<SteamAccountDiscovery @ref="currentFormRef" />,
+        "Uplay" => @<UplayAccountDiscovery @ref="currentFormRef" />,
+        _ => @<div></div>
+    };
+}

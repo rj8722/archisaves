@@ -27,7 +27,7 @@
 
     private IFormValueProvider<BaseStorageSchema>? currentFormRef;
 
-    public BaseStorageSchema? GetValue() => currentFormRef?.GetValue() ?? throw new InvalidOperationException("No storage type selected.");
+    public BaseStorageSchema? GetValue() => currentFormRef?.GetValue();
 
     protected override void OnInitialized()
     {

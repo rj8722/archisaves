@@ -1,6 +1,7 @@
 ﻿@layout WizardLayout
 @page "/wizard"
 @using ArchiSaves.App.Components.PagesComponents.ConfigurationWizard
+@inject NavigationManager NavigationManager
 
 <section class="hero is-fullheight wizard">
 
@@ -10,7 +11,9 @@
 
     <div class="hero-body">
         <div class="container">
-            @StepContent(CurrentStep)
+            <CascadingValue Value="modelState">
+                @StepContent(CurrentStep)
+            </CascadingValue>
         </div>
     </div>
 
@@ -26,11 +29,14 @@
                 </div>
             </div>
             <div class="level-right">
+                @if (CurrentStep > ConfigWizardStep.Intro)
+                {
+                    <div class="level-item">
+                        <button class="button" @onclick="@(() => CurrentStep--)" @onclick:preventDefault>Back</button>
+                    </div>
+                }
                 <div class="level-item">
-                    <button class="button" @onclick="@(() => CurrentStep--)" @onclick:preventDefault>Back</button>
-                </div>
-                <div class="level-item">
-                    <button class="button is-primary" @onclick="@(() => CurrentStep++)" @onclick:preventDefault>@(CurrentStep == ConfigWizardStep.Review ? "Finish" : "Next")</button>
+                    <button class="button is-primary" @onclick="@(() => ValidateAndMoveNext())" @onclick:preventDefault>@(CurrentStep == ConfigWizardStep.Review ? "Finish" : "Next")</button>
                 </div>
             </div>
         </nav>
@@ -38,6 +44,9 @@
 </section>
 
 @code {
+    private Dictionary<string, object> modelState = [];
+    private IWizardStep? currentStepRef;
+
     private enum ConfigWizardStep
     {
         Intro,
@@ -48,12 +57,27 @@
 
     private ConfigWizardStep CurrentStep = ConfigWizardStep.Intro;
 
+    private void ValidateAndMoveNext()
+    {
+        if (currentStepRef!.Validate())
+        {
+            if (CurrentStep == ConfigWizardStep.Review)
+            {
+                NavigationManager.NavigateTo("/");
+            }
+            else
+            {
+                CurrentStep++;
+            }
+        }
+    }
+
     private RenderFragment StepContent(ConfigWizardStep step) => step switch
     {
-        ConfigWizardStep.Intro => @<IntroStep />,
-        ConfigWizardStep.Storage => @<StorageStep />,
-        ConfigWizardStep.LinkedAccounts => @<LinkedAccountsStep />,
-        ConfigWizardStep.Review => @<ReviewStep />,
+        ConfigWizardStep.Intro => @<IntroStep @ref="currentStepRef" />,
+        ConfigWizardStep.Storage => @<StorageStep @ref="currentStepRef" />,
+        ConfigWizardStep.LinkedAccounts => @<LinkedAccountsStep @ref="currentStepRef" />,
+        ConfigWizardStep.Review => @<ReviewStep @ref="currentStepRef" />,
         _ => @<p>Error, step not defined.</p>
     };
 }
