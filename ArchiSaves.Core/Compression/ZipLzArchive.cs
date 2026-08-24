@@ -65,7 +65,7 @@ public class ZipLzArchive(SaveId saveId, string backupArchivesPath) : IArchive
 
         using var fileStream = File.Create(filePath);
         using var hashWriter = new CryptoStream(fileStream, hash, CryptoStreamMode.Write);
-        using var lzipStream = new LZipStream(hashWriter, SharpCompress.Compressors.CompressionMode.Compress);
+        using var lzipStream = LZipStream.Create(hashWriter, SharpCompress.Compressors.CompressionMode.Compress);
 
         action(lzipStream);
 
@@ -78,7 +78,7 @@ public class ZipLzArchive(SaveId saveId, string backupArchivesPath) : IArchive
     private void WithDecompressionStream(Action<Stream> action)
     {
         using var fileStream = File.OpenRead(GetZipLzPath());
-        using var lzipStream = new LZipStream(fileStream, SharpCompress.Compressors.CompressionMode.Decompress);
+        using var lzipStream = LZipStream.Create(fileStream, SharpCompress.Compressors.CompressionMode.Decompress);
 
         action(lzipStream);
     }
