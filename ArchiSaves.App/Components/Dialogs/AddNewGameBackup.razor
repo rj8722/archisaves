@@ -1,7 +1,9 @@
 ﻿@using ArchiSaves.App.Dialogs
+@using ArchiSaves.Core
 @using ArchiSaves.Core.Games
 @inherits BaseDialogVoid
 @inject AppService AppService
+@inject IOSFunctions OSFunctions
 
 <div class="modal-card">
     <header class="modal-card-head has-border-bottom">
@@ -47,7 +49,7 @@
 
     protected override void OnInitialized()
     {
-        Games = AppService.GetImplementedGames(OS.Windows);
+        Games = AppService.GetImplementedGames(OSFunctions.Current);
 
         base.OnInitialized();
     }
