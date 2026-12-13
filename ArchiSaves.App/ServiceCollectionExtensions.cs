@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
                 services.AddSingleton<IConfigLoader<UplayConfig>, NPMacOS.UplayConfigLoader>();
             }
 
+            services.AddSingleton<IUserConfigStore, JsonFileUserConfigStore>();
             services.AddSingleton<ProviderRegistry>();
             services.AddSingleton<TaskProcessor>();
             services.AddSingleton<DialogService>();

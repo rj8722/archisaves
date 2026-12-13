@@ -1,7 +1,9 @@
 ﻿@layout WizardLayout
 @page "/wizard"
 @using ArchiSaves.App.Components.PagesComponents.ConfigurationWizard
+@using ArchiSaves.Core.Models.UserConfig
 @inject NavigationManager NavigationManager
+@inject ConfigurationService ConfigurationService
 
 <section class="hero is-fullheight wizard">
 
@@ -63,6 +65,11 @@
         {
             if (CurrentStep == ConfigWizardStep.Review)
             {
+                ConfigurationService.UpdateUserConfig(schema =>
+                {
+                    schema.Storage = modelState[nameof(StorageStep)] as BaseStorageSchema;
+                });
+
                 NavigationManager.NavigateTo("/");
             }
             else
