@@ -1,11 +1,16 @@
-﻿<div class="container">
+﻿@using ArchiSaves.Core.Models.UserConfig
+@inject ConfigurationService ConfigurationService
+
+<div class="container">
     <div class="field">
         <label class="label">Account Type</label>
         <div class="control">
             <div class="select is-fullwidth">
-                <select @bind="selectedAccountType">
-                    <option value="Steam">Steam</option>
-                    <option value="Uplay">Uplay</option>
+                <select @bind="SelectedAccountType">
+                    @foreach (var type in Enum.GetValues<LinkedAccountType>())
+                    {
+                        <option value="@type">@type</option>
+                    }
                 </select>
             </div>
         </div>
@@ -13,18 +18,41 @@
 
     <hr />
 
-    @FormContent(selectedAccountType)
+    @if (GetDiscoveryFunc(selectedAccountType) is { } discoverFunc)
+    {
+        <AccountDiscovery @key="selectedAccountType"
+                          DiscoverAccounts="discoverFunc"
+                          SelectedAccount="SelectedAccount"
+                          SelectedAccountChanged="SelectedAccountChanged" />
+    }
 </div>
 
 @code {
-    private string selectedAccountType = string.Empty;
+    [Parameter]
+    public LinkedAccountSchema? SelectedAccount { get; set; }
 
-    private ComponentBase? currentFormRef;
+    [Parameter]
+    public EventCallback<LinkedAccountSchema?> SelectedAccountChanged { get; set; }
 
-    private RenderFragment FormContent(string accountType) => accountType switch
+    private LinkedAccountType? selectedAccountType;
+
+    private string SelectedAccountType
     {
-        "Steam" => @<SteamAccountDiscovery @ref="currentFormRef" />,
-        "Uplay" => @<UplayAccountDiscovery @ref="currentFormRef" />,
-        _ => @<div></div>
+        get => selectedAccountType?.ToString() ?? string.Empty;
+        set
+        {
+            var val = Enum.Parse<LinkedAccountType>(value);
+            if (selectedAccountType == val) return;
+            selectedAccountType = val;
+            SelectedAccount = null;
+            _ = SelectedAccountChanged.InvokeAsync(null);
+        }
+    }
+
+    private Func<LinkedAccountSchema[]>? GetDiscoveryFunc(LinkedAccountType? accountType) => accountType switch
+    {
+        LinkedAccountType.Steam => () => ConfigurationService.EnvironmentConfig.SteamConfig.FindLinkableAccounts(),
+        LinkedAccountType.Uplay => () => [],
+        _ => null
     };
 }

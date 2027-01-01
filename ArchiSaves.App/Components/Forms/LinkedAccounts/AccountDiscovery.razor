@@ -1,0 +1,57 @@
+@using ArchiSaves.Core.Models.UserConfig
+
+@if (linkableAccounts.Length == 0)
+{
+    <div class="notification is-light">
+        No local accounts found for this platform.
+    </div>
+}
+else
+{
+    <div class="field">
+        <label class="label">Select an Account</label>
+        <div class="menu">
+            <ul class="menu-list">
+                @foreach (var account in linkableAccounts)
+                {
+                    var isSelected = SelectedAccount == account;
+                    <li>
+                        <a class="@(isSelected ? "is-active" : "")"
+                           @onclick="() => SelectAccount(account)">
+                            @account.GetAccountName()
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Func<LinkedAccountSchema[]> DiscoverAccounts { get; set; } = default!;
+
+    [Parameter]
+    public LinkedAccountSchema? SelectedAccount { get; set; }
+
+    [Parameter]
+    public EventCallback<LinkedAccountSchema?> SelectedAccountChanged { get; set; }
+
+    private LinkedAccountSchema[] linkableAccounts = [];
+
+    protected override void OnInitialized()
+    {
+        linkableAccounts = DiscoverAccounts();
+
+        if (linkableAccounts.Length == 1)
+        {
+            _ = SelectAccount(linkableAccounts[0]);
+        }
+    }
+
+    private Task SelectAccount(LinkedAccountSchema account)
+    {
+        SelectedAccount = account;
+        return SelectedAccountChanged.InvokeAsync(account);
+    }
+}

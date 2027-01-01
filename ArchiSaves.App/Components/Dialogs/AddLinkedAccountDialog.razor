@@ -1,6 +1,7 @@
 ﻿@using ArchiSaves.App.Components.Forms.LinkedAccounts
 @using ArchiSaves.App.Dialogs
-@inherits BaseDialog<int>
+@using ArchiSaves.Core.Models.UserConfig
+@inherits BaseDialog<LinkedAccountSchema?>
 
 <div class="modal-card">
     <header class="modal-card-head">
@@ -8,16 +9,16 @@
         <button class="delete" aria-label="close"></button>
     </header>
     <section class="modal-card-body">
-        <LinkedAccountDiscoveryForm />
+        <LinkedAccountDiscoveryForm @bind-SelectedAccount="selectedAccount" />
     </section>
     <footer class="modal-card-foot">
         <div class="buttons">
-            <button class="button is-success" @onclick="() => Result.SetResult(50)">Add</button>
-            <button class="button">Cancel</button>
+            <button class="button is-success" disabled="@(selectedAccount is null)" @onclick="() => Result.SetResult(selectedAccount!)">Add</button>
+            <button class="button" @onclick="() => Result.SetResult(null)">Cancel</button>
         </div>
     </footer>
 </div>
 
 @code {
-
+    private LinkedAccountSchema? selectedAccount;
 }
