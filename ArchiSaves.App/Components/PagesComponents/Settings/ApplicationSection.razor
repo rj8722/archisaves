@@ -6,13 +6,41 @@
 <div class="box has-border is-shadowless">
     <p class="title is-5">Storage</p>
     <StorageForm InitialValue="ConfigurationService.CurrentUserConfigSchema.Storage" @ref="StorageFormRef" />
-    <button class="button is-primary mt-5" @onclick="@(() => StorageFormRef!.GetValue())" @onclick:preventDefault>Apply</button>
+    <hr />
+    <button class="button is-primary" @onclick="ApplyStorageConfigChanges" @onclick:preventDefault>Apply</button>
 </div>
 <div class="box has-border is-shadowless">
     <p class="title is-5">Linked Accounts</p>
-    <LinkedAccountsForm />
+    <LinkedAccountsForm InitialValue="ConfigurationService.CurrentUserConfigSchema.LinkedAccounts" @ref="LinkedAccountsFormRef" />
+    <hr />
+    <button class="button is-primary" @onclick="ApplyLinkedAccountsConfigChanges" @onclick:preventDefault>Apply</button>
 </div>
 
 @code {
     private StorageForm? StorageFormRef;
+    private LinkedAccountsForm? LinkedAccountsFormRef;
+
+    public void ApplyStorageConfigChanges()
+    {
+        var value = StorageFormRef?.GetValue();
+
+        if (value is null) return;
+
+        ConfigurationService.UpdateUserConfig(schema =>
+        {
+            schema.Storage = value;
+        });
+    }
+
+    public void ApplyLinkedAccountsConfigChanges()
+    {
+        var value = LinkedAccountsFormRef?.GetValue();
+
+        if (value is null) return;
+
+        ConfigurationService.UpdateUserConfig(schema =>
+        {
+            schema.LinkedAccounts = value;
+        });
+    }
 }
