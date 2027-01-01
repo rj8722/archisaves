@@ -1,7 +1,7 @@
 ﻿using ArchiSaves.Core.Compression;
 using ArchiSaves.Core.Configurations;
 using ArchiSaves.Core.Games.SaveDetails;
-using System.Diagnostics.CodeAnalysis;
+using ArchiSaves.Core.Models.UserConfig;
 
 namespace ArchiSaves.Core.Games;
 
@@ -70,15 +70,15 @@ public abstract class BaseSaveHandler
 
     protected string UserHome => environmentConfig.UserProfile;
 
-    protected string SteamCloudFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamCloudFolder(userConfig.SteamAccount!.Id, steamAppId);
+    protected string SteamCloudFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamCloudFolder(userConfig.LinkedAccounts[LinkedAccountType.Steam].Id, steamAppId);
 
-    protected string SteamLocalFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamUserdataLocalFolder(userConfig.SteamAccount!.Id, steamAppId);
+    protected string SteamLocalFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamUserdataLocalFolder(userConfig.LinkedAccounts[LinkedAccountType.Steam].Id, steamAppId);
 
     protected string SteamGameInstallationFolder(string steamAppId) => environmentConfig.SteamConfig.GetInstallDirectoryFor(steamAppId);
 
     protected string GogGameInstallationFolder(string gogAppId) => environmentConfig.GogConfig?.GetInstallDirectoryFor(gogAppId) ?? string.Empty;
 
-    protected string UplaySaveFolder(string uplayAppId) => environmentConfig.UplayConfig.GetUserSaveDirectory(userConfig.UplayAccount!.Id, uplayAppId);
+    protected string UplaySaveFolder(string uplayAppId) => environmentConfig.UplayConfig.GetUserSaveDirectory(userConfig.LinkedAccounts[LinkedAccountType.Uplay].Id, uplayAppId);
 
     protected void EnsureLinkedAccount(Store store)
     {

@@ -1,15 +1,21 @@
 ﻿namespace ArchiSaves.Core.Models.UserConfig;
 
+public enum LinkedAccountType
+{
+    Steam = 1,
+    Uplay = 2
+}
+
 public class LinkedAccountSchema
 {
-    public int AccountType { get; set; }
+    public LinkedAccountType AccountType { get; set; }
     public string AccountId { get; set; } = string.Empty;
     public string AccountDisplayName { get; set; } = string.Empty;
 
     public string GetPlatformName() => AccountType switch
     {
-        1 => "Steam",
-        2 => "Ubisoft",
+        LinkedAccountType.Steam => "Steam",
+        LinkedAccountType.Uplay => "Ubisoft",
         _ => $"Platform #{AccountType}"
     };
 

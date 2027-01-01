@@ -1,4 +1,5 @@
-﻿using ArchiSaves.Core.Models.UserConfig;
+﻿using System.Collections.Frozen;
+using ArchiSaves.Core.Models.UserConfig;
 using ArchiSaves.Core.Storage;
 
 namespace ArchiSaves.Core.Configurations;
@@ -13,32 +14,29 @@ public class UserConfig
             _ => throw new NotImplementedException()
         };
 
-        var projection = userConfigSchema.LinkedAccounts.Select(a => new { a.AccountType, LinkedAccount = new LinkedAccount(a.AccountId, a.AccountDisplayName) });
+        var linkedAccounts = userConfigSchema.LinkedAccounts.ToFrozenDictionary(a => a.AccountType, a => new LinkedAccount(a.AccountId, a.AccountDisplayName));
 
-        return new UserConfig(storage, projection.SingleOrDefault(a => a.AccountType == 1)?.LinkedAccount, projection.SingleOrDefault(a => a.AccountType == 2)?.LinkedAccount);
+        return new UserConfig(storage, linkedAccounts);
     }
 
     public IStorage Storage { get; }
 
-    public LinkedAccount? SteamAccount { get; }
-    public LinkedAccount? UplayAccount { get; }
+    public FrozenDictionary<LinkedAccountType, LinkedAccount> LinkedAccounts { get; }
 
-    public UserConfig(IStorage storage, LinkedAccount? steamAccount, LinkedAccount? uplayAccount)
+    public UserConfig(IStorage storage, FrozenDictionary<LinkedAccountType, LinkedAccount> linkedAccounts)
     {
-        SteamAccount = steamAccount;
-        UplayAccount = uplayAccount;
-
         Storage = storage;
+        LinkedAccounts = linkedAccounts;
     }
 
     public void RequiresSteamAccountLinked()
     {
-        if (SteamAccount == null) throw new Exception("Steam account missing.");
+        if (!LinkedAccounts.ContainsKey(LinkedAccountType.Steam)) throw new Exception("Steam account missing.");
     }
 
     public void RequiresUplayAccountLinked()
     {
-        if (UplayAccount == null) throw new Exception("Uplay account missing.");
+        if (!LinkedAccounts.ContainsKey(LinkedAccountType.Uplay)) throw new Exception("Uplay account missing.");
     }
 
     public class LinkedAccount(string id, string name)
