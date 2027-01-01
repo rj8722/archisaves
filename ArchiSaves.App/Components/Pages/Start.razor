@@ -1,18 +1,85 @@
 ﻿@page "/"
 @using ArchiSaves.App.Components.Dialogs
 @using ArchiSaves.App.Dialogs
+@using ArchiSaves.Core
 @using ArchiSaves.Core.Games
+@using ArchiSaves.Core.Models.UserConfig
 @inject AppService AppService
 @inject DialogService DialogService
+@inject ConfigurationService ConfigurationService
+@inject IOSFunctions OSFunctions
+@inject NavigationManager NavigationManager
 
 <PageTitle>Start</PageTitle>
 
-<div class="container">
-    <button class="button is-large" @onclick="AddNewGameBackup">Add New Game Backup</button><br>
-    <button class="button is-large" @onclick="() => AppService.CreateTestTask()">Create Test Task</button>
+<div class="level mb-5">
+    <div class="level-left">
+        <div>
+            <h1 class="title is-3">Dashboard</h1>
+        </div>
+    </div>
+    <div class="level-right">
+        <div class="buttons">
+            <button class="button is-primary" @onclick="AddNewGameBackup">
+                <span class="icon"><i class="fa-solid fa-plus"></i></span>
+                <span>Add Game Backup</span>
+            </button>
+            @if (ConfigurationService.CurrentUserConfigSchema.Storage is LocalDiskStorageSchema localDisk)
+            {
+                <button class="button" @onclick="() => AppService.OpenFolder(localDisk.Path)">
+                    <span class="icon"><i class="fa-solid fa-folder-open"></i></span>
+                    <span>Open Backup Folder</span>
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="columns mb-5">
+    <div class="column is-6">
+        <div class="box has-border is-shadowless is-fullheight">
+            <p class="heading has-text-grey mb-1">Configured Games</p>
+            <p class="title is-4 mb-1">@configuredGamesCount</p>
+        </div>
+    </div>
+
+    <div class="column is-6">
+        <div class="box has-border is-shadowless is-fullheight">
+            <p class="heading has-text-grey mb-1">Linked Accounts</p>
+            <p class="title is-4 mb-1">@linkedAccountsCount / 2</p>
+        </div>
+    </div>
+</div>
+
+<div class="box has-border is-shadowless">
+    <div class="level is-mobile mb-3">
+        <div class="level-left">
+            <h2 class="title is-5 mb-0">
+                <span class="icon mr-1"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                Recently Played
+            </h2>
+        </div>
+        <div class="level-right">
+            <span class="tag is-info is-light">Coming Soon</span>
+        </div>
+    </div>
+
+    <div class="has-text-centered py-6">
+        <span class="icon is-large has-text-grey-light mb-2">
+            <i class="fa-solid fa-gamepad fa-2x"></i>
+        </span>
+        <p class="title is-6 has-text-grey mb-1">Automatic Game Detection is on its way</p>
+        <p class="is-size-7 has-text-grey">
+            Soon you'll see recently played titles from your launchers here for easy backup management.
+        </p>
+    </div>
 </div>
 
 @code {
+    private int configuredGamesCount => 0;
+
+    private int linkedAccountsCount => ConfigurationService.UserConfig!.LinkedAccounts.Count;
+
     private async Task AddNewGameBackup()
     {
         await DialogService.ShowAsync<AddNewGameBackup>();
