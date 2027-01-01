@@ -68,6 +68,7 @@
                 ConfigurationService.UpdateUserConfig(schema =>
                 {
                     schema.Storage = modelState[nameof(StorageStep)] as BaseStorageSchema;
+                    schema.LinkedAccounts = modelState[nameof(LinkedAccountsStep)] as LinkedAccountSchema[] ?? [];
                 });
 
                 NavigationManager.NavigateTo("/");

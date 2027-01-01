@@ -78,7 +78,7 @@
 @code {
     private int configuredGamesCount => 0;
 
-    private int linkedAccountsCount => ConfigurationService.UserConfig!.LinkedAccounts.Count;
+    private int linkedAccountsCount => ConfigurationService.UserConfig?.LinkedAccounts.Count ?? 0;
 
     private async Task AddNewGameBackup()
     {

@@ -15,7 +15,7 @@ public class LinkedAccountSchema
     public string GetPlatformName() => AccountType switch
     {
         LinkedAccountType.Steam => "Steam",
-        LinkedAccountType.Uplay => "Ubisoft",
+        LinkedAccountType.Uplay => "Uplay",
         _ => $"Platform #{AccountType}"
     };
 

@@ -1,4 +1,9 @@
-﻿<div class="container">
+﻿@using ArchiSaves.App.Components.Dialogs
+@using ArchiSaves.App.Dialogs
+@using ArchiSaves.Core.Models.UserConfig
+@inject DialogService DialogService
+
+<div class="container">
     <table class="table is-hoverable is-fullwidth linked-accounts-table">
         <thead>
             <tr>
@@ -9,12 +14,36 @@
             </tr>
         </thead>
         <tbody>
+            @if (linkedAccounts.Count == 0)
+            {
+                <tr>
+                    <td colspan="4" class="has-text-centered has-text-grey">
+                        No linked accounts configured.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var account in linkedAccounts)
+                {
+                    <tr>
+                        <td>@account.GetPlatformName()</td>
+                        <td>@account.AccountId</td>
+                        <td>@account.AccountDisplayName</td>
+                        <td class="has-text-centered">
+                            <button type="button" class="button is-small is-danger is-outlined" title="Remove" @onclick="() => RemoveLinkedAccount(account)">
+                                <span class="icon is-small"><i class="fas fa-trash"></i></span>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
         </tbody>
     </table>
 
     <div class="field is-grouped">
         <div class="control">
-            <button class="button is-primary">
+            <button class="button is-primary" @onclick="AddLinkedAccount">
                 <span class="icon is-small">
                     <i class="fas fa-plus"></i>
                 </span>
@@ -22,7 +51,7 @@
             </button>
         </div>
         <div class="control">
-            <button class="button is-danger is-outlined">
+            <button class="button is-danger is-outlined" @onclick="RemoveAll">
                 <span class="icon is-small">
                     <i class="fas fa-minus-circle"></i>
                 </span>
@@ -33,5 +62,34 @@
 </div>
 
 @code {
+    [Parameter]
+    public required LinkedAccountSchema[] InitialValue { get; set; }
+
+    private List<LinkedAccountSchema> linkedAccounts = [];
+
+    public LinkedAccountSchema[] GetValue() => [.. linkedAccounts];
+
+    protected override void OnInitialized()
+    {
+        linkedAccounts = [.. InitialValue];
+    }
+
+    private async Task AddLinkedAccount()
+    {
+        var account = await DialogService.ShowAsync<AddLinkedAccountDialog, LinkedAccountSchema?>();
+        if (account is null) return;
+
+        linkedAccounts.Add(account);
+    }
+
+    private void RemoveLinkedAccount(LinkedAccountSchema account)
+    {
+        linkedAccounts.Remove(account);
+    }
+
+    private void RemoveAll()
+    {
+        linkedAccounts.Clear();
+    }
 
 }

@@ -3,15 +3,26 @@
 @implements IWizardStep
 
 <h2 class="title is-3 mb-3">Linked Accounts</h2>
-<LinkedAccountsForm />
+<LinkedAccountsForm InitialValue="formValue" @ref="formRef" />
 
 @code {
     [CascadingParameter]
     private Dictionary<string, object> modelState { get; set; } = default!;
 
+    private LinkedAccountSchema[] formValue = [];
+    private LinkedAccountsForm? formRef;
+
+    protected override void OnInitialized()
+    {
+        if (modelState.TryGetValue(nameof(LinkedAccountsStep), out var objValue) && objValue is LinkedAccountSchema[] value)
+        {
+            formValue = value;
+        }
+    }
+
     public bool Validate()
     {
-        modelState[nameof(LinkedAccountsStep)] = Array.Empty<LinkedAccountSchema>();
+        modelState[nameof(LinkedAccountsStep)] = formRef?.GetValue() ?? [];
         return true;
     }
 }
