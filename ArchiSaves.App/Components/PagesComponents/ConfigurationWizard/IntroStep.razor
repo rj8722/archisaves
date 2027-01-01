@@ -1,6 +1,40 @@
 ﻿@implements IWizardStep
 
-﻿<h3>IntroStep</h3>
+<h2 class="title is-3 mb-3">Welcome to ArchiSaves</h2>
+<p class="subtitle is-5 has-text-grey">
+    Let's configure a few essentials before you start backing up and restoring your game saves.
+</p>
+
+<p>
+    ArchiSaves keeps your save data private and under your control with no forced accounts or tracking.
+    In the next steps, you will walk through:
+</p>
+
+<ul class="ml-0 my-4" style="list-style: none;">
+    <li class="mb-3">
+        <strong>1. Backup Storage Location</strong>
+        <p class="ml-5 mt-1">
+            Choose where your save backups will be stored. For example, either a folder on your
+            <strong>Local Disk</strong> or a remote <strong>SFTP</strong> server.
+        </p>
+    </li>
+
+    <li>
+        <strong>2. Linked Accounts</strong>
+        <span class="tag is-light ml-1">Optional</span>
+        <p class="ml-5 mt-1">
+            Link your <strong>Steam</strong>, <strong>Ubisoft</strong>, or other stores accounts
+            if necessary so ArchiSaves can detect account-specific save directories.
+        </p>
+    </li>
+</ul>
+
+<article class="message is-info is-light mt-6">
+    <div class="message-body">
+        You'll be able to review your choices on the final step before saving, and you can update
+        your storage or linked accounts at any time later. Click <strong>Next</strong> to get started.
+    </div>
+</article>
 
 @code {
     public bool Validate() => true;

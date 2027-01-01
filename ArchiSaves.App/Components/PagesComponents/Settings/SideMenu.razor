@@ -3,14 +3,19 @@
         Settings
     </p>
     <ul class="menu-list">
-        <li><a class="@(Selected == "Application" ? "is-active" : string.Empty)" @onclick="@(() => Selected = "Application")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-box-archive"></i></span> Application</a></li>
-        <li><a class="@(Selected == "SystemInformation" ? "is-active" : string.Empty)" @onclick="@(() => Selected = "SystemInformation")" @onclick:preventDefault><span class="icon"><i class="fa-solid fa-desktop"></i></span> System Information</a></li>
+        @foreach (var (key, icon, name) in Sections)
+        {
+            <li><a class="@(Selected == key ? "is-active" : string.Empty)" @onclick="@(() => Selected = key)" @onclick:preventDefault><span class="icon"><i class="fa-solid @icon"></i></span> @name</a></li>
+        }
     </ul>
 </aside>
 
 @code {
     [Parameter, EditorRequired]
     public Action<string> OnMenuItemSelected { get; set; } = _ => { };
+
+    [Parameter, EditorRequired]
+    public (string, string, string)[] Sections { get; set; } = [];
 
     private string? Selected
     {

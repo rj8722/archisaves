@@ -3,7 +3,7 @@
 
 <div class="columns">
     <div class="column is-one-fifth">
-        <SideMenu OnMenuItemSelected="OnMenuItemSelected"></SideMenu>
+        <SideMenu OnMenuItemSelected="OnMenuItemSelected" Sections="sections"></SideMenu>
     </div>
     <div class="column">
         @switch (ActiveSection)
@@ -22,6 +22,11 @@
 
 @code {
     public string ActiveSection { get; set; } = "Application";
+
+    private (string, string, string)[] sections = [
+        ("Application", "fa-box-archive", "Application"),
+        ("SystemInformation", "fa-desktop", "System Information")
+    ];
 
     private void OnMenuItemSelected(string selected)
     {

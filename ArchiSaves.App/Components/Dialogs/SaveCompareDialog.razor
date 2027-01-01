@@ -101,7 +101,7 @@
             var dryRun = new DryRunWriter();
             var saveHandler = AppService.GetImplementedGame(SaveId.GameId, SaveId.OperatingSystem);
 
-            var versionSaveHandler = saveHandler.Instance.GetVersionInstance(SaveId.VersionId, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig);
+            var versionSaveHandler = saveHandler.GetVersionInstance(SaveId.VersionId, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig);
 
             versionSaveHandler.Backup(dryRun);
 

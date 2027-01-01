@@ -1,7 +1,76 @@
-﻿@implements IWizardStep
+﻿@using ArchiSaves.Core.Models.UserConfig
+@implements IWizardStep
 
-<h3>ReviewStep</h3>
+<h2 class="title is-3 mb-3">Review Configuration</h2>
+<p class="subtitle is-5 has-text-grey">
+    Verify your backup storage and linked accounts before saving.
+</p>
+
+<div class="box has-border is-shadowless mb-4">
+    <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+        <h3 class="title is-5 mb-0">Backup Storage Location</h3>
+        @if (Storage is not null)
+        {
+            <span class="tag is-info is-light">@Storage.GetStorageTypeName()</span>
+        }
+    </div>
+
+    @if (Storage is null)
+    {
+        <p class="has-text-danger">No storage location configured.</p>
+    }
+    else
+    {
+        <table class="table is-fullwidth is-narrow mb-0">
+            <tbody>
+                @foreach (var (label, value) in Storage.GetValues())
+                {
+                    <tr>
+                        <th style="width: 35%;">@label</th>
+                        <td><code>@value</code></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<div class="box has-border is-shadowless mb-5">
+    <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+        <h3 class="title is-5 mb-0">Linked Accounts</h3>
+    </div>
+
+    @if (!LinkedAccounts.Any())
+    {
+        <p class="has-text-grey">No accounts linked. You can add them later in settings.</p>
+    }
+    else
+    {
+        <ul class="ml-0" style="list-style: none;">
+            @foreach (var account in LinkedAccounts)
+            {
+                <li class="py-1">
+                    <span class="tag is-primary is-light mr-2">@account.GetPlatformName()</span>
+                    <span>@account.GetAccountName()</span>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<article class="message is-success is-light">
+    <div class="message-body">
+        Everything looks ready. Click <strong>Finish</strong> to save your configuration.
+    </div>
+</article>
 
 @code {
+    [CascadingParameter]
+    private Dictionary<string, object> modelState { get; set; } = default!;
+
+    private BaseStorageSchema Storage => (modelState[nameof(StorageStep)] as BaseStorageSchema)!;
+
+    private LinkedAccountSchema[] LinkedAccounts => (modelState[nameof(LinkedAccountsStep)] as LinkedAccountSchema[])!;
+
     public bool Validate() => true;
 }

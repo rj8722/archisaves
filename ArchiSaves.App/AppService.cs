@@ -17,13 +17,13 @@ public class AppService(ConfigurationService configurationService, TaskProcessor
 
     public ConfigurationService ConfigurationService { get; } = configurationService;
 
-    public ImplementedGame[] GetImplementedGames(OS operatingSystem) => implementedGamesCache.GetOrAdd(operatingSystem, new Lazy<ImplementedGame[]>(() => GameSaveDefinitions.GetList(typeof(_TestGame).Assembly, operatingSystem))).Value;
+    public ImplementedGame[] GetImplementedGames(OS operatingSystem) => implementedGamesCache.GetOrAdd(operatingSystem, new Lazy<ImplementedGame[]>(() => ImplementedGame.GetList(typeof(_TestGame).Assembly, operatingSystem))).Value;
 
     public ImplementedGame GetImplementedGame(string gameId, OS operatingSystem) => GetImplementedGames(operatingSystem).Single(g => g.Id == gameId);
 
     public void CreateBackup(ImplementedGame game, string version, int slot, string archiveFormat, string hashAlgorithmName)
     {
-        var saveHandler = game.Instance.GetVersionInstance(version, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig!);
+        var saveHandler = game.GetVersionInstance(version, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig!);
         TaskProcessor.Add(new BackupTask(saveHandler, providerRegistry.CreateHashAlgorithm(hashAlgorithmName), null, providerRegistry.CreateArchive(archiveFormat, saveHandler.SaveId), ConfigurationService.UserConfig!.Storage, slot));
     }
 
@@ -34,7 +34,7 @@ public class AppService(ConfigurationService configurationService, TaskProcessor
 
     public void OpenSaveFolder(ImplementedGame game, string version)
     {
-        var saveHandler = game.Instance.GetVersionInstance(version, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig!);
+        var saveHandler = game.GetVersionInstance(version, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig!);
 
         if (saveHandler is StandardFolderSaveHandler standardSaveHandler)
         {
