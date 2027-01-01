@@ -41,7 +41,7 @@ public class SteamConfig(bool isInstalled, string installPath, string[] libraryF
             var details = a.Value as Dictionary<string, object>;
             return new LinkedAccountSchema()
             {
-                AccountType = 1,
+                AccountType = LinkedAccountType.Steam,
                 AccountId = (long.Parse(a.Key) - offset).ToString(),
                 AccountDisplayName = details?["AccountName"] as string ?? string.Empty
             };
