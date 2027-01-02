@@ -11,16 +11,18 @@ public abstract class BaseSaveHandler
     private DeviceConfig deviceConfig = default!;
     private UserConfig userConfig = default!;
 
+    // Not using a constructor for dependency injection so that subclasses are not forced to declare a constructor
     public void Initialize(EnvironmentConfig environmentConfig, DeviceConfig deviceConfig, UserConfig userConfig)
     {
         this.environmentConfig = environmentConfig;
         this.deviceConfig = deviceConfig;
         this.userConfig = userConfig;
 
-        OnInitialized(this.environmentConfig);
+        OnInitialized(this.environmentConfig, this.deviceConfig, this.userConfig);
     }
 
-    protected virtual void OnInitialized(EnvironmentConfig environmentConfig) { }
+    // Allow common save handlers access to the private config variables.
+    private protected virtual void OnInitialized(EnvironmentConfig environmentConfig, DeviceConfig deviceConfig, UserConfig userConfig) { }
 
     public string GameId => GetType().DeclaringType!.Name;
 
@@ -61,31 +63,6 @@ public abstract class BaseSaveHandler
             throw new Exception("Save folder doesn't exist.");
     }
 
-    protected string SteamCloudFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamCloudFolder(userConfig.LinkedAccounts[LinkedAccountType.Steam].Id, steamAppId);
-
-    protected string SteamLocalFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamUserdataLocalFolder(userConfig.LinkedAccounts[LinkedAccountType.Steam].Id, steamAppId);
-
-    protected string SteamGameInstallationFolder(string steamAppId) => environmentConfig.SteamConfig.GetInstallDirectoryFor(steamAppId);
-
-    protected string GogGameInstallationFolder(string gogAppId) => environmentConfig.GogConfig?.GetInstallDirectoryFor(gogAppId) ?? string.Empty;
-
-    protected string UplaySaveFolder(string uplayAppId) => environmentConfig.UplayConfig.GetUserSaveDirectory(userConfig.LinkedAccounts[LinkedAccountType.Uplay].Id, uplayAppId);
-
-    protected void EnsureLinkedAccount(Store store)
-    {
-        switch (store)
-        {
-            case Store.Steam:
-                userConfig.RequiresSteamAccountLinked();
-                break;
-            case Store.Gog:
-                throw new NotImplementedException();
-            case Store.Uplay:
-                userConfig.RequiresUplayAccountLinked();
-                break;
-        }
-    }
-
     protected bool IsApplicationInstalled(Store store)
     {
         switch (store)
@@ -101,20 +78,6 @@ public abstract class BaseSaveHandler
         }
     }
 
-    protected bool TryGetManualGameInstallation(string gameId, out string gameInstallationDirectory)
-    {
-        if (deviceConfig.GameInstallationsConfig.Exists(gameId))
-        {
-            gameInstallationDirectory = deviceConfig.GameInstallationsConfig.Get(gameId);
-            return true;
-        }
-
-        gameInstallationDirectory = string.Empty;
-        return false;
-    }
-
-    protected bool CheckForManualGameInstallation(string gameId) => deviceConfig.GameInstallationsConfig.PromptUserForGameDirectoryIfNecessary(gameId);
-
     protected enum Store
     {
         Steam,
@@ -127,7 +90,7 @@ public abstract class BaseSaveHandler<P> : BaseSaveHandler where P : class, IEnv
 {
     protected P Paths { get; private set; } = default!;
 
-    protected override void OnInitialized(EnvironmentConfig environmentConfig)
+    private protected override void OnInitialized(EnvironmentConfig environmentConfig, DeviceConfig deviceConfig, UserConfig userConfig)
     {
         if (environmentConfig.Paths is not P paths)
         {
