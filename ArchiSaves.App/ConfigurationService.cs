@@ -7,7 +7,7 @@ namespace ArchiSaves.App;
 
 public class ConfigurationService
 {
-    private readonly IEnvironmentPathsResolver environmentPathsResolver;
+    private readonly IEnvironmentPaths paths;
     private readonly IUserConfigStore userConfigStore;
     private readonly IFileSelector fileSelector;
     private readonly IConfigLoader<SteamConfig> steamConfigLoader;
@@ -21,16 +21,16 @@ public class ConfigurationService
 
     public bool UserConfigExists => UserConfig != null;
 
-    public ConfigurationService(IEnvironmentPathsResolver environmentPathsResolver, IUserConfigStore userConfigStore, IFileSelector fileSelector, IConfigLoader<SteamConfig> steamConfigLoader, IConfigLoader<UplayConfig> uplayConfigLoader)
+    public ConfigurationService(IEnvironmentPaths paths, IUserConfigStore userConfigStore, IFileSelector fileSelector, IConfigLoader<SteamConfig> steamConfigLoader, IConfigLoader<UplayConfig> uplayConfigLoader)
     {
-        this.environmentPathsResolver = environmentPathsResolver;
+        this.paths = paths;
         this.userConfigStore = userConfigStore;
         this.fileSelector = fileSelector;
         this.steamConfigLoader = steamConfigLoader;
         this.uplayConfigLoader = uplayConfigLoader;
 
-        EnvironmentConfig = new EnvironmentConfig(this.environmentPathsResolver, this.steamConfigLoader.Get(), this.uplayConfigLoader.Get(), null);
-        DeviceConfig = new DeviceConfig(this.environmentPathsResolver, this.fileSelector);
+        EnvironmentConfig = new EnvironmentConfig(this.paths, this.steamConfigLoader.Get(), this.uplayConfigLoader.Get(), null);
+        DeviceConfig = new DeviceConfig(this.paths, this.fileSelector);
 
         CurrentUserConfigSchema = new();
 

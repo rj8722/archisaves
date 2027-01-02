@@ -1,6 +1,6 @@
 ﻿namespace ArchiSaves.Core.Games;
 
-public abstract class SteamGameSaveHandler : StandardFolderSaveHandler
+public abstract class SteamGameSaveHandler<P> : StandardFolderSaveHandler<P> where P : class, IEnvironmentPaths
 {
     public override void CheckRequirements()
     {

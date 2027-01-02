@@ -16,7 +16,11 @@ public abstract class BaseSaveHandler
         this.environmentConfig = environmentConfig;
         this.deviceConfig = deviceConfig;
         this.userConfig = userConfig;
+
+        OnInitialized(this.environmentConfig);
     }
+
+    protected virtual void OnInitialized(EnvironmentConfig environmentConfig) { }
 
     public string GameId => GetType().DeclaringType!.Name;
 
@@ -56,19 +60,6 @@ public abstract class BaseSaveHandler
         if (!Directory.Exists(directory))
             throw new Exception("Save folder doesn't exist.");
     }
-
-    protected string ArchiSavesAppData => environmentConfig.AppDataFolder;
-
-    // Folder Locations
-    protected string UserDocuments => environmentConfig.UserDocuments;
-
-    protected string UserAppData => environmentConfig.UserAppData;
-
-    protected string UserAppDataLocal => environmentConfig.UserAppDataLocal;
-
-    protected string UserAppDataLocalLow => environmentConfig.UserAppDataLocalLow;
-
-    protected string UserHome => environmentConfig.UserProfile;
 
     protected string SteamCloudFolder(string steamAppId) => environmentConfig.SteamConfig.GetSteamCloudFolder(userConfig.LinkedAccounts[LinkedAccountType.Steam].Id, steamAppId);
 
@@ -129,5 +120,20 @@ public abstract class BaseSaveHandler
         Steam,
         Gog,
         Uplay
+    }
+}
+
+public abstract class BaseSaveHandler<P> : BaseSaveHandler where P : class, IEnvironmentPaths
+{
+    protected P Paths { get; private set; } = default!;
+
+    protected override void OnInitialized(EnvironmentConfig environmentConfig)
+    {
+        if (environmentConfig.Paths is not P paths)
+        {
+            throw new InvalidOperationException($"{GetType().Name} requires {typeof(P)}, but received {environmentConfig.Paths.GetType().Name}");
+        }
+
+        Paths = paths;
     }
 }

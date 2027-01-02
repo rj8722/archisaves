@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace ArchiSaves.Core.Games;
 
-public abstract class StandardFolderSaveHandler : BaseSaveHandler
+public abstract class StandardFolderSaveHandler<P> : BaseSaveHandler<P>, ISaveFolderBrowsable where P : class, IEnvironmentPaths
 {
     protected abstract string GetSavePath();
 
@@ -63,6 +63,5 @@ public abstract class StandardFolderSaveHandler : BaseSaveHandler
             file.Delete();
     }
 
-    // For opening folder in explorer
     public string SaveFolderPath => GetSavePath();
 }

@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Core.NonPortable.MacOS;
 
-public class SteamConfigLoader(IEnvironmentPathsResolver environmentPathsResolver) : IConfigLoader<SteamConfig>
+public class SteamConfigLoader(IEnvironmentPaths paths) : IConfigLoader<SteamConfig>
 {
     public SteamConfig Get()
     {
@@ -11,8 +11,7 @@ public class SteamConfigLoader(IEnvironmentPathsResolver environmentPathsResolve
             return SteamConfig.Empty;
         }
 
-        var installPath = Path.Combine(environmentPathsResolver.GetPath(EnvironmentPath.UserHome),
-            "Library/Application Support/Steam");
+        var installPath = Path.Combine(paths.UserHome, "Library/Application Support/Steam");
         var isInstalled = Directory.Exists(installPath);
         var libraryFolders = new List<string>();
 

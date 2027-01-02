@@ -36,7 +36,7 @@ public class AppService(ConfigurationService configurationService, TaskProcessor
     {
         var saveHandler = game.GetVersionInstance(version, ConfigurationService.EnvironmentConfig, ConfigurationService.DeviceConfig, ConfigurationService.UserConfig!);
 
-        if (saveHandler is StandardFolderSaveHandler standardSaveHandler)
+        if (saveHandler is ISaveFolderBrowsable standardSaveHandler)
         {
             OpenFolder(standardSaveHandler.SaveFolderPath);
         }

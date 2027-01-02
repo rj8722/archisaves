@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Core.Games;
 
-public abstract class SmartGameInstallSaveHandler : StandardFolderSaveHandler
+public abstract class SmartGameInstallSaveHandler<P> : StandardFolderSaveHandler<P> where P : class, IEnvironmentPaths
 {
     protected virtual string? SteamAppId => null;
 

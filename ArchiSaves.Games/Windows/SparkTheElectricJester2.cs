@@ -3,7 +3,7 @@
 namespace ArchiSaves.Games.Windows;
 
 [SaveHandler(Name = "Spark the Electric Jester 2", OperatingSystem = OS.Windows)]
-public class SparkTheElectricJester2 : GameSaveDefinitions
+public class SparkTheElectricJester2 : WindowsGameSaveDefinitions
 {
     private class Retail : WindowsRegistrySaveHandler
     {

@@ -8,9 +8,9 @@ public class JsonFileUserConfigStore : IUserConfigStore
     private static readonly JsonSerializerOptions jsonOptions = new() { WriteIndented = true };
     private readonly string configFilePath;
 
-    public JsonFileUserConfigStore(IEnvironmentPathsResolver environmentPathsResolver)
+    public JsonFileUserConfigStore(IEnvironmentPaths paths)
     {
-        configFilePath = Path.Combine(environmentPathsResolver.GetPath(EnvironmentPath.ArchiSavesApplicationData), "userconfig.json");
+        configFilePath = Path.Combine(paths.ArchiSavesApplicationData, "userconfig.json");
     }
 
     public UserConfigSchema? Load()

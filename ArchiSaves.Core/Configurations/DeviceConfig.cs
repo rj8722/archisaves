@@ -8,9 +8,9 @@ public class DeviceConfig
 
     public GameInstallationsConfig GameInstallationsConfig { get; }
 
-    public DeviceConfig(IEnvironmentPathsResolver environmentPathsResolver, IFileSelector fileSelector)
+    public DeviceConfig(IEnvironmentPaths paths, IFileSelector fileSelector)
     {
-        appDataFolder = environmentPathsResolver.GetPath(EnvironmentPath.ArchiSavesApplicationData);
+        appDataFolder = paths.ArchiSavesApplicationData;
 
         try
         {

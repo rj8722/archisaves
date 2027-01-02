@@ -15,7 +15,7 @@ public class GSDArchitectureTests
     ).Build();
 
     private readonly IObjectProvider<Class> saveHandlerClasses = Classes()
-            .That().AreAssignableTo(typeof(GameSaveDefinitions));
+            .That().AreAssignableTo(typeof(IGameSaveDefinitions));
 
     [Fact]
     public void EnforcePublicRule()

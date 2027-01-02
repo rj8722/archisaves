@@ -20,6 +20,6 @@ public class ImplementedGame(Type gameSaveDefinitionType)
 
     public static ImplementedGame[] GetList(Assembly assembly, OS operatingSystem)
     {
-        return [.. assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(GameSaveDefinitions))).Select(t => new ImplementedGame(t)).Where(t => t.OperatingSystem == operatingSystem)];
+        return [.. assembly.GetTypes().Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(IGameSaveDefinitions))).Select(t => new ImplementedGame(t)).Where(t => t.OperatingSystem == operatingSystem)];
     }
 }

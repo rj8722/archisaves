@@ -3,11 +3,11 @@ using System.Diagnostics;
 
 namespace ArchiSaves.Core.Games;
 
-public abstract class WindowsRegistrySaveHandler : BaseSaveHandler
+public abstract class WindowsRegistrySaveHandler<P> : BaseSaveHandler<P> where P : class, IEnvironmentPaths
 {
     private const string RegistryExportsFolderName = "RegistryExports";
 
-    private string RegistryWorkingFilePath => Path.Combine(ArchiSavesAppData, RegistryExportsFolderName, $"{GameId}.reg");
+    private string RegistryWorkingFilePath => Path.Combine(Paths.ArchiSavesApplicationData, RegistryExportsFolderName, $"{GameId}.reg");
 
     protected abstract string RegistryKey { get; }
 
@@ -47,7 +47,7 @@ public abstract class WindowsRegistrySaveHandler : BaseSaveHandler
             File.Delete(regImportPath);
         }
 
-        archiveReader.Extract(Path.Combine(ArchiSavesAppData, RegistryExportsFolderName));
+        archiveReader.Extract(Path.Combine(Paths.ArchiSavesApplicationData, RegistryExportsFolderName));
 
         using var process = new Process();
         process.StartInfo.FileName = "reg.exe";
@@ -61,7 +61,7 @@ public abstract class WindowsRegistrySaveHandler : BaseSaveHandler
 
     private void EnsureRegistryExportsDirectory()
     {
-        var path = Path.Combine(ArchiSavesAppData, RegistryExportsFolderName);
+        var path = Path.Combine(Paths.ArchiSavesApplicationData, RegistryExportsFolderName);
 
         Directory.CreateDirectory(path);
     }

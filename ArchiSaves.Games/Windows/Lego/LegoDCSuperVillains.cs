@@ -3,10 +3,10 @@
 namespace ArchiSaves.Games.Windows.Lego;
 
 [SaveHandler(Name = "LEGO DC Super-Villains", OperatingSystem = OS.Windows)]
-public class LegoDCSuperVillains : GameSaveDefinitions
+public class LegoDCSuperVillains : WindowsGameSaveDefinitions
 {
     private class Retail : StandardFolderSaveHandler
     {
-        protected override string GetSavePath() => Path.Combine(UserAppData, @"Warner Bros. Interactive Entertainment\LEGO DC Super-villains\SAVEDGAMES");
+        protected override string GetSavePath() => Path.Combine(Paths.UserAppData, @"Warner Bros. Interactive Entertainment\LEGO DC Super-villains\SAVEDGAMES");
     }
 }

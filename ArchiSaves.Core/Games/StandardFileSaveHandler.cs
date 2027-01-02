@@ -2,7 +2,7 @@
 
 namespace ArchiSaves.Core.Games;
 
-public abstract class StandardFileSaveHandler : BaseSaveHandler
+public abstract class StandardFileSaveHandler<P> : BaseSaveHandler<P> where P : class, IEnvironmentPaths
 {
     protected abstract string GetSavePath();
     protected abstract string FileName { get; }

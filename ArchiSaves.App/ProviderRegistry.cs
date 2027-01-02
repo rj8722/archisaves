@@ -12,9 +12,9 @@ public class ProviderRegistry
 {
     private readonly string backupArchivesPath;
 
-    public ProviderRegistry(IEnvironmentPathsResolver environmentPathsResolver)
+    public ProviderRegistry(IEnvironmentPaths paths)
     {
-        backupArchivesPath = Path.Combine(environmentPathsResolver.GetPath(EnvironmentPath.ArchiSavesApplicationData), "BackupsTemp");
+        backupArchivesPath = Path.Combine(paths.ArchiSavesApplicationData, "BackupsTemp");
 
         Directory.CreateDirectory(backupArchivesPath);
     }

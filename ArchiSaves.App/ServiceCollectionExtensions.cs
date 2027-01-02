@@ -15,7 +15,7 @@ public static class ServiceCollectionExtensions
         {
             if (OperatingSystem.IsWindows())
             {
-                services.AddSingleton<IEnvironmentPathsResolver, NPWindows.EnvironmentPathsResolver>();
+                services.AddSingleton<IEnvironmentPaths, NPWindows.EnvironmentPaths>();
                 services.AddSingleton<IOSFunctions, NPWindows.OSFunctions>();
                 services.AddSingleton<IConfigLoader<SteamConfig>, NPWindows.SteamConfigLoader>();
                 services.AddSingleton<IConfigLoader<UplayConfig>, NPWindows.UplayConfigLoader>();
@@ -23,7 +23,7 @@ public static class ServiceCollectionExtensions
 
             if (OperatingSystem.IsMacOS())
             {
-                services.AddSingleton<IEnvironmentPathsResolver, NPMacOS.EnvironmentPathsResolver>();
+                services.AddSingleton<IEnvironmentPaths, NPMacOS.EnvironmentPaths>();
                 services.AddSingleton<IOSFunctions, NPMacOS.OSFunctions>();
                 services.AddSingleton<IConfigLoader<SteamConfig>, NPMacOS.SteamConfigLoader>();
                 services.AddSingleton<IConfigLoader<UplayConfig>, NPMacOS.UplayConfigLoader>();
